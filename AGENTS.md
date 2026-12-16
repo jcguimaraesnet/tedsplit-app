@@ -2,7 +2,7 @@
 
 App de divisão de despesas para família e amigos, em `https://tedsplit.app`. O caso piloto são viagens entre famílias, e o celular é o acesso principal.
 
-Em 2026-12-16, este repo ainda não tem código. O git foi iniciado nesse dia, na branch `main`, ainda sem remoto. Há só este arquivo, o `.gitignore`, o `CLAUDE.md` (que só importa este arquivo), o `.claude/settings.json` e a documentação em `docs/`.
+Em 2026-12-16, este repo ainda não tem código. O repo é público no GitHub, em `https://github.com/jcguimaraesnet/tedsplit-app`, com a branch `main`. Há só este arquivo, o `.gitignore`, o `CLAUDE.md` (que só importa este arquivo), o `.claude/settings.json` e a documentação em `docs/`.
 
 ## Documentação
 
