@@ -1,0 +1,34 @@
+# Este repo é público: segredos nunca entram nele
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependências e builds
+node_modules/
+.pnpm-store/
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Testes
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs
+*.log
+
+# Configurações locais
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
