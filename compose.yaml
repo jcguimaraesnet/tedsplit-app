@@ -1,5 +1,7 @@
 # Production on the server (/opt/tedsplit), and locally to check an image
-# before a push (see docs/stack.md). Secrets come from .env next to this file.
+# before a push (see docs/stack.md). Secrets come from .env next to this file
+# and, on the server, from secrets.env, which deploy.sh writes from the GitHub
+# environment "production" (see docs/infraestrutura.md).
 name: tedsplit
 
 x-logging: &logging
@@ -44,7 +46,11 @@ services:
 
   web:
     image: ghcr.io/jcguimaraesnet/tedsplit-app:${TAG:-latest}
-    env_file: .env
+    # secrets.env comes last, so its values win over the same names in .env.
+    env_file:
+      - path: .env
+      - path: secrets.env
+        required: false
     environment:
       DATABASE_URL: postgres://tedsplit:${POSTGRES_PASSWORD}@postgres:5432/tedsplit
       NODE_OPTIONS: --max-old-space-size=160

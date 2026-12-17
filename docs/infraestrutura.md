@@ -38,11 +38,15 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
 - Repo **público** no GitHub, e imagem **pública** no GHCR: o servidor não precisa de token para baixar.
 - Imagem `linux/amd64`, com as tags `<sha do commit>` e `latest`. Voltar uma versão é fazer o deploy de um commit anterior.
 - CI no GitHub Actions: lint, tipos, testes, build da imagem e Playwright contra essa mesma imagem.
-- **Deploy automático a cada push na `main` que passar no CI** (`.github/workflows/ci.yml`, ligado pela variável `DEPLOY_ENABLED` do repo): o GitHub Actions entra no servidor por SSH como `deploy` e passa o sha do commit.
-  - A chave do `deploy` tem `restrict` e um `command=` fixo (`deploy/ssh-command.sh`), que só chama `sudo /opt/tedsplit/deploy.sh <sha>` (`deploy/deploy.sh`). O script aceita só um sha de 40 caracteres ou `latest` e roda `docker compose pull` e `up -d` com essa imagem.
-  - O `deploy` não está no grupo `docker` e não lê o `.env`: o sudo libera só esse script. Se o segredo vazar, o máximo que alguém faz é refazer o deploy de uma imagem já publicada.
-  - O endereço do servidor, a chave privada e a chave pública do servidor ficam só nos Secrets do GitHub (`DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), nunca no repo.
+- **Deploy automático a cada push na `main` que passar no CI** (`.github/workflows/ci.yml`, ligado pela variável `DEPLOY_ENABLED` do repo): o GitHub Actions entra no servidor por SSH como `deploy` e passa o sha do commit, com `--secrets`.
+  - O job de deploy usa o ambiente `production` do GitHub, que só a `main` pode usar, e manda pela entrada do SSH os segredos do app que estão nele (ver "Segredos"), um `NOME=valor` por linha. O job não usa nenhuma action de terceiros.
+  - A chave do `deploy` tem `restrict` e um `command=` fixo (`deploy/ssh-command.sh`), que só chama `sudo /opt/tedsplit/deploy.sh <sha> [--secrets]` (`deploy/deploy.sh`).
+  - O script aceita só um sha de 40 caracteres ou `latest`. Com `--secrets`, aceita só os cinco nomes da tabela de segredos, com valores sem espaço, aspas ou `$`, e reescreve `/opt/tedsplit/secrets.env` (600). Depois roda `docker compose pull` e `up -d` com essa imagem.
+  - O `deploy` não está no grupo `docker` e não lê o `.env`: o sudo libera só esse script. Se a chave vazar, alguém consegue refazer o deploy de uma imagem já publicada e trocar os segredos do app por outros. Como a chave fica no mesmo GitHub que os segredos, quem conseguir uma consegue os outros.
+  - O endereço do servidor, a chave privada e a chave pública do servidor ficam só nos Secrets do repo no GitHub (`DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), nunca no repo.
   - Depois do deploy, o CI confere `https://tedsplit.app/api/health`.
+  - `gh workflow run ci.yml --ref main` roda o CI inteiro de novo e faz o deploy, por exemplo depois de mudar um segredo.
+  - O deploy não atualiza `compose.yaml`, `deploy.sh` nem `ssh-command.sh` no servidor. Quando eles mudam no repo, são instalados à mão, com OK do usuário.
 - Não haverá ambiente de homologação.
 
 ## DNS (Cloudflare)
@@ -86,14 +90,24 @@ Nenhum segredo entra no repo. Só os nomes e os lugares ficam aqui.
 
 | Segredo | Onde fica |
 |---|---|
-| Client secret do Google, senha do Postgres, segredo do Better Auth, API key do Resend, chaves VAPID dos avisos | `/opt/tedsplit/.env` no servidor (permissão 600) e `.env.local` na máquina de desenvolvimento |
-| Endereço do servidor e chave SSH privada do usuário `deploy` | Secrets do GitHub |
+| `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` | Ambiente `production` do GitHub, desde 2026-12-17. A cada deploy, o `deploy.sh` reescreve `/opt/tedsplit/secrets.env` com eles, e o `compose.yaml` lê esse arquivo depois do `.env` |
+| Senha do Postgres e segredo do Better Auth | Só em `/opt/tedsplit/.env` no servidor (600). Se o segredo do Better Auth se perder, todo mundo só precisa entrar de novo. A senha do Postgres está presa ao volume do banco |
+| Endereço do servidor e chaves SSH do deploy | Secrets do repo no GitHub |
 | Token do R2 | Só no servidor, para o script de backup |
+| Desenvolvimento | `.env.local` de cada máquina, com valores gerados nela. Para testar envio real de e-mail, uma chave do Resend só de desenvolvimento, revogada depois. Sem ela, o e-mail aparece inteiro no terminal |
+
+Para mudar um segredo do ambiente `production`:
+
+1. `gh secret set NOME --env production`, que pede o valor sem mostrar.
+2. `gh workflow run ci.yml --ref main`, que faz o deploy com o valor novo.
+
+Tirar um segredo do ambiente (`gh secret delete NOME --env production`) desliga a função no deploy seguinte: sem o Google, o botão some; sem o Resend, os e-mails param.
+O GitHub não devolve o valor de um segredo. Para ter o valor de novo, gere outro no serviço. As chaves VAPID são a exceção: trocá-las obriga todo mundo a ativar os avisos de novo, e por isso elas ficam no GitHub.
 
 ## Pendências (dependem do usuário)
 
-- **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no `.env` do servidor. Sem eles, o botão do Google não aparece.
-- **E-mail:** criar a conta no Resend, verificar o domínio (registros SPF e DKIM no DNS) e pôr `RESEND_API_KEY` no `.env`. Sem a chave, os e-mails de verificação e de "esqueci a senha" não saem.
+- **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no ambiente `production` do GitHub (ver "Segredos"). Sem eles, o botão do Google não aparece.
+- **E-mail:** criar a conta no Resend, verificar o domínio (registros SPF e DKIM no DNS) e pôr `RESEND_API_KEY` no ambiente `production` do GitHub. A chave deve ter só permissão de envio, limitada ao domínio `tedsplit.app`. Sem ela, os e-mails de verificação e de "esqueci a senha" não saem.
 - **Backup fora do servidor:** bucket e token do Cloudflare R2.
 - **Monitor externo:** conta no UptimeRobot (ou parecido) apontando para `/api/health`.
-- Depois de mudar o `.env`, recriar o `web` no servidor (`docker compose up -d` em `/opt/tedsplit`).
+- Depois de mudar o `.env` do servidor, recriar o `web` (`docker compose up -d` em `/opt/tedsplit`).

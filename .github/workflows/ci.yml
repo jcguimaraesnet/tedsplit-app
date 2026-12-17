@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Runs everything again on main, for example after a secret changes:
+  # gh workflow run ci.yml --ref main
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -91,7 +94,7 @@ jobs:
           retention-days: 7
 
       - name: Publish the image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
@@ -101,8 +104,13 @@ jobs:
   deploy:
     needs: image
     # Turned on by the repository variable DEPLOY_ENABLED once the server is ready.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    # The app secrets (Resend, Google, VAPID) live in this environment, which
+    # only main can use. deploy.sh writes them to secrets.env on the server.
+    environment:
+      name: production
+      url: https://tedsplit.app
     concurrency:
       group: deploy
       cancel-in-progress: false
@@ -112,13 +120,22 @@ jobs:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           HOST: ${{ secrets.DEPLOY_HOST }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # The key's forced command runs /opt/tedsplit/deploy.sh with this sha.
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$HOST" "${{ github.sha }}"
+          # The secrets that are set go on stdin, one NAME=value per line; a
+          # secret removed here is removed from the server too.
+          for name in RESEND_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
+            if [ -n "${!name}" ]; then printf '%s=%s\n' "$name" "${!name}"; fi
+          done | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$HOST" "${{ github.sha }} --secrets"
       - name: Check the site
         run: |
           for i in $(seq 1 30); do
