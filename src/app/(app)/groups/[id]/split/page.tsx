@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { GroupActions } from "@/components/group-actions";
-import { TopBar } from "@/components/layout-parts";
 import { SplitForm } from "@/components/split-form";
 import { loadGroup } from "@/lib/data/group-context";
 import { formatBRL } from "@/lib/domain/money";
@@ -29,46 +28,45 @@ export default async function Split({
     .join(" e ");
 
   return (
-    <>
-      <TopBar title="Editar grupo" backHref={`/groups/${group.id}`} />
-      <SplitForm
-        groupId={group.id}
-        people={group.members.map((m) => ({
+    <SplitForm
+      groupId={group.id}
+      backHref={`/groups/${group.id}`}
+      people={group.members.map((m) => ({
+        userId: m.userId,
+        name: nameOf(m.userId),
+        color: colorOf(m.userId),
+        emoji: avatarOf(m.userId),
+        isMe: m.userId === me.id,
+      }))}
+      initial={{
+        name: group.name,
+        simplifyDebts: group.simplifyDebts,
+        members: group.members.map((m) => ({
           userId: m.userId,
-          name: nameOf(m.userId),
-          color: colorOf(m.userId),
-          emoji: avatarOf(m.userId),
-          isMe: m.userId === me.id,
-        }))}
-        initial={{
-          simplifyDebts: group.simplifyDebts,
-          members: group.members.map((m) => ({
-            userId: m.userId,
-            role: m.role,
-            shares: m.shares,
-          })),
-        }}
+          role: m.role,
+          shares: m.shares,
+        })),
+      }}
+    >
+      <section
+        aria-label="Ações do grupo"
+        className="mt-auto border-t border-rule px-4 py-4"
       >
-        <section
-          aria-label="Ações do grupo"
-          className="mt-auto border-t border-rule px-4 py-4"
-        >
-          <GroupActions
-            groupId={group.id}
-            groupName={group.name}
-            archiveBlockedReason={
-              canArchive
-                ? null
-                : `Só dá para arquivar com todos os saldos quitados. Ainda há ${formatBRL(openCents)} em aberto.`
-            }
-            deleteBlockedReason={
-              canDelete
-                ? null
-                : `Só dá para excluir um grupo vazio. Ainda há ${remaining}.`
-            }
-          />
-        </section>
-      </SplitForm>
-    </>
+        <GroupActions
+          groupId={group.id}
+          groupName={group.name}
+          archiveBlockedReason={
+            canArchive
+              ? null
+              : `Só dá para arquivar com todos os saldos quitados. Ainda há ${formatBRL(openCents)} em aberto.`
+          }
+          deleteBlockedReason={
+            canDelete
+              ? null
+              : `Só dá para excluir um grupo vazio. Ainda há ${remaining}.`
+          }
+        />
+      </section>
+    </SplitForm>
   );
 }

@@ -30,6 +30,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - Quem é adicionado não escolhe o papel: começa como "só acompanha", e entrar no grupo nunca muda o saldo de ninguém. Para entrar na divisão, alguém do grupo inclui a pessoa no rateio.
 - Ninguém é tirado de um grupo depois de entrar. A pessoa adicionada não recebe aviso: o grupo aparece na lista dela, e o feed registra "Ana adicionou Carlos ao grupo".
 - **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo. Na tela de criar, ele é o primeiro campo e abre as opções numa janela.
+- **Editar grupo:** o botão "Editar" do grupo abre uma tela com o nome do grupo editável no topo, a régua e as cotas (sob o divisor "Rateio do grupo"), a simplificação de dívidas e as ações do grupo. "Salvar grupo" grava tudo junto, e a troca de nome entra no feed ("Ana renomeou o grupo de “X” para “Y”."). Pedido do usuário em 2026-12-17.
 - Cada membro tem um de dois papéis:
   - **participa do rateio:** entra na divisão das despesas e tem saldo;
   - **só acompanha:** vê tudo o que acontece no grupo, não entra na divisão e não deve nada.
@@ -114,7 +115,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 - O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pela barra de navegação.
 - É alimentado por um histórico de eventos e também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas e pagamentos, muda o rateio e exclui ou arquiva o grupo.
-- Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
+- Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, grupo renomeado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
 - **Nenhum evento é apagado.** Excluir uma despesa ou um grupo não remove os eventos correspondentes. Os eventos de um grupo excluído continuam visíveis para quem era membro dele, marcados como "(excluído)".
 - **Filtros:** no alto do feed, um filtro de grupo (só os grupos ativos) e um de amigo. O de amigo mostra o que a pessoa fez e o que é sobre ela: um pagamento dela ou para ela, ou ela entrando num grupo. Os filtros ficam no endereço (`?group=…&person=…`), e, sem resultados, a tela oferece "Limpar filtros". Pedido do usuário em 2026-12-17.
 

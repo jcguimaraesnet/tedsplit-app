@@ -280,12 +280,14 @@ export async function saveProfile(
 
 // ---------- Groups ----------
 
+const groupNameField = z
+  .string()
+  .trim()
+  .min(2, "Dê um nome ao grupo.")
+  .max(60, "Use até 60 caracteres.");
+
 const newGroupSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Dê um nome ao grupo.")
-    .max(60, "Use até 60 caracteres."),
+  name: groupNameField,
   avatar: z.enum(GROUP_AVATAR_IDS, "Escolha um avatar para o grupo."),
 });
 
@@ -372,7 +374,8 @@ export async function addFriendsToGroup(
 }
 
 // A "use server" file may only export async functions, so this stays private.
-const splitSchema = z.object({
+const groupEditSchema = z.object({
+  name: groupNameField,
   simplifyDebts: z.boolean(),
   members: z
     .array(
@@ -392,17 +395,24 @@ const splitSchema = z.object({
     ),
 });
 
-export async function saveSplit(
+/** The edit screen: name, split and simplification, saved together. */
+export async function saveGroup(
   groupId: string,
-  input: z.input<typeof splitSchema>,
+  input: z.input<typeof groupEditSchema>,
 ): Promise<FormState> {
-  const r = splitSchema.safeParse(input);
+  const r = groupEditSchema.safeParse(input);
   if (!r.success)
-    return { message: r.error.issues[0]?.message ?? "Confira o rateio." };
+    return { message: r.error.issues[0]?.message ?? "Confira o grupo." };
   const active = await requireActiveGroup(groupId);
   if ("archived" in active) return { message: ARCHIVED_MESSAGE };
   const { userId } = active;
-  await repo.saveSplit(groupId, userId, r.data.members, r.data.simplifyDebts);
+  await repo.saveGroup(
+    groupId,
+    userId,
+    r.data.name,
+    r.data.members,
+    r.data.simplifyDebts,
+  );
   revalidatePath(`/groups/${groupId}`, "layout");
   return { ok: true };
 }

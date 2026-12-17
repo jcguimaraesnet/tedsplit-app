@@ -12,6 +12,8 @@ export function describeActivity(
   switch (e.type) {
     case "group-created":
       return `${actor} criou o grupo.`;
+    case "group-renamed":
+      return `${actor} renomeou o grupo de “${e.from}” para “${e.to}”.`;
     case "member-added":
       return `${actor} adicionou ${firstName(nameOf(e.userId))} ao grupo.`;
     case "group-deleted":

@@ -5,7 +5,8 @@ import { signIn } from "./helpers";
 test("no rateio, cota zero é só acompanha", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Criar grupo" }).click();
-  await page.getByLabel("Nome do grupo").fill(`Rateio ${Date.now()}`);
+  const name = `Rateio ${Date.now()}`;
+  await page.getByLabel("Nome do grupo").fill(name);
   await page.getByRole("button", { name: /Avatar do grupo/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Pizza/ }).click();
   await page.getByText("Carlos Mendes").click();
@@ -38,11 +39,23 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
     .getByRole("button", { name: "Dar mais uma cota a Carlos Mendes" })
     .click();
 
-  await page.getByRole("button", { name: "Salvar rateio" }).click();
-  await expect(page.getByText("Rateio salvo")).toBeVisible();
+  // The name sits in the top bar, editable, and saves with the split.
+  await expect(page.getByLabel("Nome do grupo")).toHaveValue(name);
+  await page.getByLabel("Nome do grupo").fill(`${name} novo`);
+
+  await page.getByRole("button", { name: "Salvar grupo" }).click();
+  await expect(page.getByText("Grupo salvo")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: `${name} novo` }),
+  ).toBeVisible();
   await expect(
     page.getByRole("img", {
       name: "Rateio: Ana Souza, 1 cota; Carlos Mendes, 1 cota",
     }),
+  ).toBeVisible();
+
+  await page.goto("/activity");
+  await expect(
+    page.getByText(`Ana renomeou o grupo de “${name}” para “${name} novo”.`),
   ).toBeVisible();
 });

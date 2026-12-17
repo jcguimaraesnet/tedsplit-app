@@ -75,6 +75,8 @@ export type Payment = {
 
 export type ActivityEvent =
   | { type: "group-created" }
+  /** The group got a new name, on its edit screen. */
+  | { type: "group-renamed"; from: string; to: string }
   /** The actor added a friend to the group; they start as a viewer. */
   | { type: "member-added"; userId: string }
   | { type: "split-changed" }

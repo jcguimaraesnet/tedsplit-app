@@ -378,9 +378,11 @@ export async function addMembers(
   });
 }
 
-export async function saveSplit(
+/** The edit screen's save: the group's name, its split and simplification. */
+export async function saveGroup(
   groupId: string,
   actorId: string,
+  name: string,
   members: Pick<Member, "userId" | "role" | "shares">[],
   simplifyDebts: boolean,
 ) {
@@ -390,6 +392,14 @@ export async function saveSplit(
       .from(s.groups)
       .where(eq(s.groups.id, groupId));
     if (!group) throw new Error("Group not found");
+    if (group.name !== name) {
+      await tx.update(s.groups).set({ name }).where(eq(s.groups.id, groupId));
+      await log(tx, groupId, actorId, {
+        type: "group-renamed",
+        from: group.name,
+        to: name,
+      });
+    }
     const current = await tx
       .select()
       .from(s.groupMembers)
