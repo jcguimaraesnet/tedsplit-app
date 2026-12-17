@@ -1,10 +1,11 @@
 #!/bin/sh
-# Runs on the server as the forced command of the `deploy` user's SSH key:
-# GitHub Actions connects with `ssh deploy@server <commit sha>` and this
-# script deploys that image. The key can do nothing else.
+# Deploys one image of the app. Installed as /opt/tedsplit/deploy.sh (root,
+# 755) and run as root through sudo by deploy/ssh-command.sh, the forced
+# command of the `deploy` user's SSH key. The argument is a commit sha (or
+# "latest"); nothing else is accepted.
 set -eu
 
-TAG="${SSH_ORIGINAL_COMMAND:-latest}"
+TAG="${1:-latest}"
 case "$TAG" in
   latest) ;;
   *)

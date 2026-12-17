@@ -4,7 +4,8 @@ App de divisão de despesas para família e amigos, em `https://tedsplit.app`. O
 
 O repo é público no GitHub, em `https://github.com/jcguimaraesnet/tedsplit-app`, com a branch `main`.
 
-Em 2026-12-16, o app é um **protótipo navegável**: todas as telas principais existem, mas os dados ficam em memória (`src/lib/data/repository.ts`, com o exemplo em `seed.ts`) e voltam ao exemplo quando o servidor reinicia. Ainda não há banco, login de verdade nem deploy. A pessoa logada é sempre a Ana, do exemplo.
+Desde 2026-12-17, o app está **no ar em `https://tedsplit.app`**, com Postgres, login de verdade (e-mail e senha; Google quando houver credenciais) e deploy automático a cada push na `main` que passa no CI.
+Ainda faltam, porque dependem de conta do usuário: as credenciais do Google, a chave do Resend (sem ela, os e-mails não saem) e o monitor externo. Ver `docs/infraestrutura.md`.
 
 ## Documentação
 
@@ -21,17 +22,27 @@ Os detalhes do servidor (endereços, acessos e outros serviços da mesma máquin
 
 | Comando | O que faz |
 |---|---|
-| `pnpm dev` | Servidor de desenvolvimento (porta 3000; neste Mac a 3000 está ocupada, então use `pnpm dev --port 3210`, como em `.claude/launch.json`) |
+| `pnpm db:up` | Sobe o Postgres local (`compose.dev.yaml`, em `127.0.0.1:5433`) |
+| `pnpm db:reset` | Recria o banco local: migrations e dados de exemplo. As pessoas de exemplo entram com a senha de teste de `scripts/seed.ts` |
+| `pnpm db:generate` | Gera uma migration em `drizzle/` a partir de `src/lib/db/schema.ts` |
+| `pnpm db:migrate` | Aplica as migrations no banco local |
+| `pnpm dev` | Servidor de desenvolvimento (porta 3000; neste Mac a 3000 está ocupada, então use `pnpm dev --port 3210`, como em `.claude/launch.json`). Precisa do `.env.local` (ver `.env.example`) |
 | `pnpm test` | Testes do Vitest, inclusive os de propriedade da lógica de rateio |
 | `pnpm lint` | Biome: lint e formatação, sem alterar nada |
 | `pnpm format` | Biome: corrige o que dá para corrigir sozinho |
 | `pnpm typecheck` | TypeScript sem gerar arquivos |
 | `pnpm build` | Build de produção (`output: "standalone"`) |
+| `pnpm e2e` | Testes Playwright contra o app rodando (padrão: `http://localhost:3210`, com os dados de exemplo) |
+| `pnpm compose:check` | Constrói a imagem e sobe o `compose.yaml` do servidor localmente (precisa de um `.env` ao lado) |
 
 ## Código
 
 - `src/lib/domain/`: regras de negócio sem dependência do Next. `split.ts` faz o rateio por cotas, os saldos, a simplificação de dívidas e as dívidas diretas, sempre em centavos.
-- `src/lib/data/`: acesso aos dados. Hoje é um armazenamento em memória; vai ser trocado pelo Postgres (Drizzle) sem mexer nas telas.
+- `src/lib/db/`: esquema do banco (Drizzle) e a conexão. As migrations ficam em `drizzle/`, e `scripts/migrate.mjs` as aplica (o mesmo script roda no servidor).
+- `src/lib/data/repository.ts`: o único acesso aos dados. `currentUser()` lê a sessão e manda para "Entrar" quem não tem.
+- `src/lib/auth.ts`: Better Auth. `src/proxy.ts`: manda quem está sem sessão para "Entrar".
+- `src/lib/notify.ts`: avisos por Web Push. `public/sw.js`: o service worker.
+- `deploy/`: scripts que rodam no servidor (deploy e backup). `e2e/`: testes Playwright.
 - `src/app/actions.ts`: Server Actions, com validação em Zod.
 - `src/app/(app)/`: telas do app logado. `src/app/(auth)/`: entrar e criar conta.
 - `src/components/`: componentes próprios. `src/components/ui/`: componentes do shadcn/ui.

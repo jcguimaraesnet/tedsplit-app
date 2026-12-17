@@ -26,17 +26,21 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 | Ferramentas | pnpm, Biome e Node LTS |
 | Idioma do código | **Inglês** em identificadores, arquivos, rotas (`/groups/[id]/balances`), classes CSS e comentários. Os textos da interface ficam em pt-BR |
 
-## Versões instaladas (2026-12-16)
+## Versões instaladas (2026-12-17)
 
 - Next.js 16.5, React 19.3, Tailwind CSS 4.3, TypeScript 5.9, Zod 4, React Hook Form 7, Vitest 5, fast-check 5, Biome 2.4.
+- Drizzle ORM 0.45 com o driver `postgres` 4.3 e o drizzle-kit 0.31; Better Auth 1.7; web-push 4.0; Playwright 1.66.
 - O projeto foi criado com o `create-next-app` e o shadcn/ui (estilo `radix-nova`).
-- **Cache Components desligado** em `next.config.ts`: enquanto os dados vêm do armazenamento em memória, cada página lê os dados a cada requisição. Reavaliar quando o banco entrar.
-- O Node instalado neste Mac é o 22. A imagem de produção ainda vai fixar a versão LTS.
+- **Cache Components desligado** em `next.config.ts`: toda tela depende da sessão de quem está logado, então cada página lê os dados a cada requisição.
+- O Node instalado neste Mac é o 22. A imagem de produção e o CI usam o Node 24 (LTS).
+- O `pnpm typecheck` roda o `next typegen` antes do `tsc`, porque os tipos `PageProps` e `LayoutProps` são gerados dentro de `.next`, que não vai para o repo.
 
 ## Desenvolvimento local
 
-- O Next roda direto no Mac. O Postgres roda em container, na mesma versão e com a mesma configuração da VM.
-- Um comando sobe localmente o mesmo `compose.yaml` da VM: imagem standalone, serviço `migrate` e Postgres, com os mesmos limites de memória. Serve para conferir antes de um push.
+- O Next roda direto no Mac. O Postgres roda em container (`compose.dev.yaml`, em `127.0.0.1:5433`), na mesma versão e com a mesma configuração da VM.
+- O `.env.local` (fora do repo) tem a URL do banco, o segredo do Better Auth e as chaves VAPID; o `.env.example` lista as variáveis. Sem as credenciais do Google, o botão do Google some; sem a chave do Resend, os e-mails aparecem no log do servidor de desenvolvimento.
+- `pnpm db:reset` recria o banco local com os dados de exemplo. Todas as pessoas de exemplo entram com a senha de teste de `scripts/seed.ts`, que se recusa a rodar contra produção.
+- `pnpm compose:check` sobe localmente o mesmo `compose.yaml` da VM: imagem standalone, serviço `migrate` e Postgres, com os mesmos limites de memória. Serve para conferir antes de um push.
 - **Por que o Next não roda em container no dia a dia:**
   - o `next dev` em container continua sendo modo de desenvolvimento, e o Mac é arm64 enquanto a VM é amd64;
   - o ciclo de edição fica mais lento, e o `node_modules` precisaria existir duas vezes.

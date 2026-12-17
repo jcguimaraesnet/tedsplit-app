@@ -1,6 +1,7 @@
 # Infraestrutura
 
-Definições fechadas com o usuário em 2026-12-16. Em 2026-12-16, **nada disto foi aplicado ainda** no servidor nem no DNS.
+Definições fechadas com o usuário em 2026-12-16 e **aplicadas em 2026-12-17**: o app está no ar em `https://tedsplit.app`.
+Ainda dependem do usuário: as credenciais do Google, a conta e a chave do Resend (com os registros de e-mail no DNS), a cópia do backup para o R2 e o monitor externo (ver "Pendências").
 
 Este arquivo tem só o que o app precisa saber, sem endereços, usuários pessoais, nomes de recursos ou segredos, porque o repo é público.
 Os detalhes do servidor ficam nas anotações privadas de infraestrutura do usuário, fora deste repo.
@@ -15,8 +16,8 @@ Os detalhes do servidor ficam nas anotações privadas de infraestrutura do usu�
 - A porta 3000 do host já está em uso por outro serviço. Por isso o app escuta na **3100**, e só em `127.0.0.1`.
 - **Memória:** sobram só **~0,3–0,5 GiB** para o app inteiro (web + Postgres). Por isso:
   - a imagem é construída no CI, nunca no servidor;
-  - os containers têm `mem_limit`, para um vazamento do app não derrubar os outros serviços;
-  - o Postgres é enxuto (`shared_buffers` ~64 MB, `max_connections` ~20), e o Node roda com `--max-old-space-size`.
+  - os containers têm `mem_limit` (web 256 MB, Postgres 192 MB), para um vazamento do app não derrubar os outros serviços. Em repouso, os dois juntos usam ~100 MB;
+  - o Postgres é enxuto (`shared_buffers` 64 MB, `max_connections` 20), e o Node roda com `--max-old-space-size=160`.
 
 ## Stack no servidor
 
@@ -37,14 +38,16 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
 - Repo **público** no GitHub, e imagem **pública** no GHCR: o servidor não precisa de token para baixar.
 - Imagem `linux/amd64`, com as tags `<sha do commit>` e `latest`. Voltar uma versão é fazer o deploy de um commit anterior.
 - CI no GitHub Actions: lint, tipos, testes, build da imagem e Playwright contra essa mesma imagem.
-- **Deploy automático a cada push na `main` que passar no CI:** o GitHub Actions entra no servidor por SSH e roda `docker compose pull && docker compose up -d`.
-  - Ele usa um usuário `deploy`, cuja chave só consegue rodar o script de deploy (`command=` + `restrict` no `authorized_keys`). Se o segredo vazar, o máximo que alguém faz é refazer o deploy do app.
-  - O endereço do servidor e a chave privada ficam só nos Secrets do GitHub, nunca no repo.
+- **Deploy automático a cada push na `main` que passar no CI** (`.github/workflows/ci.yml`, ligado pela variável `DEPLOY_ENABLED` do repo): o GitHub Actions entra no servidor por SSH como `deploy` e passa o sha do commit.
+  - A chave do `deploy` tem `restrict` e um `command=` fixo (`deploy/ssh-command.sh`), que só chama `sudo /opt/tedsplit/deploy.sh <sha>` (`deploy/deploy.sh`). O script aceita só um sha de 40 caracteres ou `latest` e roda `docker compose pull` e `up -d` com essa imagem.
+  - O `deploy` não está no grupo `docker` e não lê o `.env`: o sudo libera só esse script. Se o segredo vazar, o máximo que alguém faz é refazer o deploy de uma imagem já publicada.
+  - O endereço do servidor, a chave privada e a chave pública do servidor ficam só nos Secrets do GitHub (`DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), nunca no repo.
+  - Depois do deploy, o CI confere `https://tedsplit.app/api/health`.
 - Não haverá ambiente de homologação.
 
 ## DNS (Cloudflare)
 
-- Registros A de `tedsplit.app` e `www` **sem proxy da Cloudflare** (nuvem cinza).
+- Registros A de `tedsplit.app` e `www` **sem proxy da Cloudflare** (nuvem cinza), criados em 2026-12-17.
   Assim o Caddy recebe o IP real de quem acessa, que o Better Auth usa para limitar as tentativas de login.
   Com proxy, seria preciso configurar o Caddy para confiar nas faixas de IP da Cloudflare. Dá para ligar o proxy depois.
 - Se um dia o proxy for ligado, o SSL/TLS da zona tem de estar em Full (strict): o modo Flexible causa loop de redirecionamento com o Caddy.
@@ -65,16 +68,16 @@ O usuário cria as credenciais no Google Cloud Console:
 - tela de consentimento externa, com os escopos `openid`, `email` e `profile`;
 - client OAuth do tipo "Aplicativo da Web", com estes redirects:
   - `https://tedsplit.app/api/auth/callback/google`
-  - `http://localhost:3000/api/auth/callback/google`
+  - `http://localhost:3210/api/auth/callback/google` (o servidor de desenvolvimento deste Mac roda na 3210)
 
 Como os escopos são só os básicos, a tela de consentimento pode ser publicada em produção sem a verificação de escopos.
 No modo Teste, só entram até 100 usuários cadastrados à mão.
 
 ## Backup e monitoramento
 
-- `pg_dump -Fc` diário do banco, com retenção de 14 dias no servidor.
-- Cópia diária do dump para o **Cloudflare R2**, que é grátis até 10 GB.
-- Monitor externo grátis (ex.: UptimeRobot) em `https://tedsplit.app/api/health`, com alerta por e-mail.
+- `pg_dump -Fc` diário do banco às 03:15 UTC (`deploy/backup.sh`, pelo cron do root), com retenção de 14 dias em `/opt/tedsplit/backups`. No ar desde 2026-12-17.
+- Cópia diária do dump para o **Cloudflare R2**, que é grátis até 10 GB. **Pendente:** precisa de um bucket e de um token próprio do R2.
+- Monitor externo grátis (ex.: UptimeRobot) em `https://tedsplit.app/api/health`, com alerta por e-mail. **Pendente:** precisa da conta do usuário.
 - Os erros da aplicação ficam só nos logs no começo. O Sentry entra se fizer falta.
 
 ## Segredos
@@ -83,6 +86,14 @@ Nenhum segredo entra no repo. Só os nomes e os lugares ficam aqui.
 
 | Segredo | Onde fica |
 |---|---|
-| Client secret do Google, senha do Postgres, segredo do Better Auth, API key do Resend, chave privada VAPID dos avisos | `/opt/tedsplit/.env` no servidor (permissão 600) e `.env.local` na máquina de desenvolvimento |
+| Client secret do Google, senha do Postgres, segredo do Better Auth, API key do Resend, chaves VAPID dos avisos | `/opt/tedsplit/.env` no servidor (permissão 600) e `.env.local` na máquina de desenvolvimento |
 | Endereço do servidor e chave SSH privada do usuário `deploy` | Secrets do GitHub |
 | Token do R2 | Só no servidor, para o script de backup |
+
+## Pendências (dependem do usuário)
+
+- **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no `.env` do servidor. Sem eles, o botão do Google não aparece.
+- **E-mail:** criar a conta no Resend, verificar o domínio (registros SPF e DKIM no DNS) e pôr `RESEND_API_KEY` no `.env`. Sem a chave, os e-mails de verificação e de "esqueci a senha" não saem.
+- **Backup fora do servidor:** bucket e token do Cloudflare R2.
+- **Monitor externo:** conta no UptimeRobot (ou parecido) apontando para `/api/health`.
+- Depois de mudar o `.env`, recriar o `web` no servidor (`docker compose up -d` em `/opt/tedsplit`).
