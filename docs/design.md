@@ -1,6 +1,6 @@
 # Design
 
-Identidade visual do app, definida em 2026-12-16. Os valores estão em `src/app/globals.css`, com nomes em inglês, como todo o código.
+Identidade visual do app, definida em 2026-12-16 e revista em 2026-12-17 (proposta "Caderno vivo": cartões sobre a mesa e barra de navegação na tela inicial). Os valores estão em `src/app/globals.css`, com nomes em inglês, como todo o código.
 
 ## Ideia
 
@@ -13,7 +13,8 @@ O Ted Split parte disso, com contenção:
 - a **caneta vermelha** marca dívida, erro e exclusão.
 
 O elemento memorável é a **régua do rateio** (`SplitBar`, em `src/components/split-bar.tsx`): uma faixa dividida na proporção das cotas, com uma cor por participante.
-Ela aparece no topo do grupo e se mexe ao vivo quando alguém muda as cotas. Todo o resto fica quieto.
+Ela aparece no topo do grupo, num cartão com o total gasto, e se mexe ao vivo quando alguém muda as cotas. Todo o resto fica quieto.
+Cada faixa é uma peça arredondada, separada das vizinhas por um pequeno vão, para que cada pessoa se leia como um bloco.
 Cada faixa mostra o primeiro nome da pessoa, cortado com reticências se não couber. Quando a faixa fica estreita, mostra as iniciais; quando fica mínima, só a primeira letra.
 
 Não há letra cursiva, fundo pautado, textura de papel nem ícones de caderno. A referência fica só na cor e na hierarquia.
@@ -26,12 +27,15 @@ O Ted é o agente de IA que o grupo do usuário já conhece no WhatsApp, então 
 - A boca é a régua do rateio: três faixas nas cores das pessoas, de larguras diferentes. Assim o logo e o elemento memorável do app são a mesma ideia.
 - O componente fica em `src/components/ted-logo.tsx`: `TedMark` (só o robô) e `TedLogo` (o robô ao lado de "Ted Split"). O ícone do app (`src/app/icon.svg`) usa o mesmo desenho invertido: robô branco sobre fundo azul. As versões PNG, que o iPhone usa na tela de início e o Android no PWA, saem do mesmo desenho (`src/lib/robot-icon.tsx`): `apple-icon` (180 px) e `/pwa-icon/192`, `/512` e `/maskable`, este com mais margem para o recorte do Android.
 - O robô aparece só como marca: no cabeçalho da tela inicial, na entrada e no ícone. Não vira mascote espalhado pelas telas.
+- A **abertura** (`/start`, primeira tela de quem não tem sessão) é o único lugar onde o Ted aparece grande: branco, num disco azul-caneta, com a antena amarela. Ele cai uma vez ao abrir e depois segue flutuando, piscando e com a antena pulsando, com anéis que se espalham em volta.
+- Abaixo dele, uma conversa de exemplo com o Ted (só ilustração: o app não tem conversa), a frase "Um app de rateio de contas para você conversar na sua inteligência artificial." e um painel branco com "Entrar com Google", "Criar conta" e "Entrar com e-mail".
 
 ## Cores
 
 | Nome | Token | Valor | Uso |
 |---|---|---|---|
-| Papel | `paper` | `#FFFFFF` | Fundo das telas |
+| Papel | `paper` | `#FFFFFF` | Fundo das telas de formulário e dos cartões |
+| Mesa | `desk` | `#F3F5FA` | Fundo das telas com cartões: a inicial e as abas do grupo |
 | Fundo | `backdrop` | `#EDF1F7` | Em telas largas, em volta da coluna do app; áreas rebaixadas |
 | Caneta azul | `ink` | `#1C3D96` | Títulos, valores, botões principais, links e foco |
 | Grafite | `graphite` | `#2B2F3A` | Texto corrido |
@@ -56,7 +60,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 
 - Uma família só: **Atkinson Hyperlegible Next**, criada para leitura por pessoas com baixa visão.
   O grupo reúne gente de todas as idades olhando valores no celular, e ela distingue bem 0 de O e 1 de l.
-- Escala para o celular: 14, 16 (texto), 18, 22, 28 (nome do grupo) e 40 (valor em destaque).
+- Escala para o celular: 13 (rótulos da barra de navegação), 14, 16 (texto), 18, 22, 32 ("Seus grupos") e 36 a 38 (valores em destaque).
 - Valores usam algarismos tabulares e ficam alinhados à direita nas listas.
 - Nada de caixa-alta em rótulos e nada de rótulo decorativo acima dos títulos.
 
@@ -64,29 +68,37 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 
 - Uma coluna de até 30 rem, centralizada. No celular, ela ocupa a tela toda; em telas largas, fica sobre o fundo.
 - Texto alinhado à esquerda e valores à direita.
-- Listas separadas por linhas de pauta, e não por cartões.
+- Na tela inicial e nas abas do grupo, o conteúdo fica em **cartões** brancos de cantos bem arredondados (24 px), com sombra leve, sobre a mesa. Dentro de um cartão, as linhas continuam separadas pela pauta.
+- As telas de formulário (lançar despesa, rateio, conta) continuam em papel, sem cartões.
 - A ação principal de cada tela fica numa barra fixa embaixo, ao alcance do polegar.
+- **Só a tela inicial** tem a barra de navegação embaixo: Grupos, Feed, Amigos e Conta (com o avatar da pessoa). "Criar grupo" flutua acima dela, à direita. Dentro do grupo, a barra fixa é a de "Lançar despesa".
+- As abas do grupo (Despesas, Pagamentos e Saldos) são um seletor em pílula: a aba aberta fica num botão branco.
+- Cada grupo da tela inicial mostra o padrão "6 pessoas · 2 cotas", com as cotas de quem está vendo (0 para quem só acompanha).
 - Alvos de toque com pelo menos 44 px de altura.
 
 ```
 ┌──────────────────────────────┐
-│ ‹  Réveillon em Búzios     ⚙ │
-│ R$ 8.430,00 gastos até agora │
-│ ████▓▓▓▓▓▓░░░▒▒▒▒▒▒▒▒        │  régua do rateio
-│ 4 no rateio, 2 acompanham    │
-│ [Despesas] [Saldos] [Feed]   │
-├──────────────────────────────┤
-│ Aluguel da casa   R$ 3.600,00│
-│ Júlio pagou, 28 de dez.      │
-├──────────────────────────────┤
-│ …                            │
+│ ‹  Réveillon em Búzios Rateio│
+│ ╭──────────────────────────╮ │
+│ │ Gastos até agora         │ │
+│ │ R$ 7.804,97              │ │
+│ │ [Ana][Carlos][Ri][Paulo] │ │  régua do rateio
+│ │ 8 cotas · 4 no rateio ·… │ │
+│ ╰──────────────────────────╯ │
+│ (Despesas|Pagamentos|Saldos) │  abas em pílula
+│ ╭──────────────────────────╮ │
+│ │ Aluguel da casa  4.800,00│ │
+│ │ Ana pagou · 20 de nov.   │ │
+│ ╰──────────────────────────╯ │
 │ [      Lançar despesa      ] │  barra fixa
 └──────────────────────────────┘
 ```
 
 ## Movimento
 
-- Só um momento orquestrado: o marca-texto passa sob o seu saldo quando a aba Saldos abre.
+- Dois momentos orquestrados:
+  - na abertura, o Ted cai, as mensagens da conversa de exemplo entram uma a uma (com o Ted "digitando") e o marca-texto passa sob "sua inteligência artificial". Isso acontece uma vez, ao carregar; depois só o Ted segue se mexendo;
+  - o marca-texto preenche o cartão do seu saldo quando a aba Saldos abre.
 - A régua anima a largura das faixas quando as cotas mudam, como resposta à ação da pessoa.
 - Tudo respeita `prefers-reduced-motion`.
 

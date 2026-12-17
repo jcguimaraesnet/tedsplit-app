@@ -98,7 +98,7 @@ function toPayment(r: typeof s.payments.$inferSelect): Payment {
 // ---------- Session ----------
 
 /**
- * The signed-in person. Without a session, goes to the sign-in screen.
+ * The signed-in person. Without a session, goes to the opening screen.
  * Someone who signed up with Google and has no Pix key yet goes to /welcome,
  * unless the caller is that very step (allowIncomplete).
  */
@@ -106,7 +106,7 @@ export async function currentUser(
   options: { allowIncomplete?: boolean } = {},
 ): Promise<User> {
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/start");
   const [row] = await db
     .select()
     .from(s.user)

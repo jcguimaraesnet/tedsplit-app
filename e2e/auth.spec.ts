@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-test("sem sessão, o app manda para Entrar", async ({ page }) => {
+test("sem sessão, o app abre na tela de abertura", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.getByRole("heading", { name: "Ted Split" })).toBeVisible();
+  await page.getByRole("link", { name: "Entrar com e-mail" }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 

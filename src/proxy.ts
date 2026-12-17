@@ -2,10 +2,11 @@ import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 
 // A quick check before rendering: without a session cookie, app screens go
-// to the sign-in screen. The real check, against the database, happens when a
+// to the opening screen. The real check, against the database, happens when a
 // screen or an action reads the signed-in person (src/lib/data/repository.ts).
 
 const PUBLIC_PATHS = [
+  "/start",
   "/sign-in",
   "/sign-up",
   "/forgot-password",
@@ -21,7 +22,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   if (!getSessionCookie(request)) {
-    return NextResponse.redirect(new URL("/sign-in", request.url));
+    return NextResponse.redirect(new URL("/start", request.url));
   }
   return NextResponse.next();
 }

@@ -191,7 +191,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
 
 export async function signOut() {
   await auth.api.signOut({ headers: await headers() });
-  redirect("/sign-in");
+  redirect("/start");
 }
 
 const forgotSchema = z.object({ email: z.email("Digite um e-mail válido.") });

@@ -29,10 +29,10 @@ export function RemindDebtButton({
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="icon"
       className={cn(
-        "shrink-0 text-pencil hover:text-ink",
+        "shrink-0 rounded-[0.875rem] text-ink",
         remindedToday && "opacity-40",
       )}
       aria-label={label}

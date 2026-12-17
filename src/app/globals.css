@@ -32,6 +32,7 @@
 
   --color-paper: var(--paper);
   --color-backdrop: var(--backdrop);
+  --color-desk: var(--desk);
   --color-ink: var(--ink);
   --color-graphite: var(--graphite);
   --color-pencil: var(--pencil);
@@ -45,11 +46,17 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
+
+  /* Cards lift off the desk; the main button lifts a little more. */
+  --shadow-card:
+    0 1px 2px rgb(28 61 150 / 0.06), 0 8px 24px rgb(28 61 150 / 0.07);
+  --shadow-lift: 0 8px 20px rgb(28 61 150 / 0.25);
 }
 
 :root {
   --paper: #ffffff;
   --backdrop: #edf1f7;
+  --desk: #f3f5fa;
   --ink: #1c3d96;
   --graphite: #2b2f3a;
   --pencil: #5f6577;
@@ -100,30 +107,18 @@
   white-space: nowrap;
 }
 
-/* Highlighter: only on what belongs to the user. Sweeps once when the tab opens. */
-.highlighter {
-  background-image: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    var(--highlighter) 0.35em,
-    var(--highlighter) calc(100% - 0.3em),
-    transparent calc(100% - 0.1em)
-  );
+/* Highlighter: only on what belongs to the user. It fills the balance card once when the tab opens. */
+.highlighter-fill {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--highlighter), var(--highlighter));
   background-repeat: no-repeat;
-  background-size: 100% 0.62em;
-  background-position: 0 88%;
-  padding: 0 0.15em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  animation: highlight-sweep 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 250ms both;
+  background-size: 100% 100%;
+  animation: highlight-fill 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 250ms both;
 }
 
-@keyframes highlight-sweep {
+@keyframes highlight-fill {
   from {
-    background-size: 0% 0.62em;
-  }
-  to {
-    background-size: 100% 0.62em;
+    background-size: 0% 100%;
   }
 }
 
@@ -133,7 +128,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .highlighter {
+  .highlighter-fill {
     animation: none;
   }
   .split-segment {
@@ -144,7 +139,9 @@
 /*
  * Success notices in green pen, so a finished action is easy to notice.
  * Unlayered on purpose: Sonner injects its own unlayered styles, which would
- * beat anything inside a cascade layer.
+ * beat anything inside a cascade layer. The [data-styled] in every selector
+ * matches Sonner's own specificity, which would otherwise win the tie (its
+ * styles come later) and paint the description dark grey on the green.
  */
 [data-sonner-toast][data-styled="true"][data-type="success"] {
   background: var(--approval);
@@ -155,13 +152,14 @@
   gap: 10px;
   box-shadow: 0 8px 24px rgb(29 122 74 / 0.35);
 }
-[data-sonner-toast][data-type="success"] [data-title] {
+[data-sonner-toast][data-styled="true"][data-type="success"] [data-title] {
   font-weight: 700;
 }
-[data-sonner-toast][data-type="success"] [data-description] {
+[data-sonner-toast][data-styled="true"][data-type="success"]
+  [data-description] {
   color: rgb(255 255 255 / 0.9);
 }
-[data-sonner-toast][data-type="success"] [data-icon] {
+[data-sonner-toast][data-styled="true"][data-type="success"] [data-icon] {
   width: 22px;
   height: 22px;
 }

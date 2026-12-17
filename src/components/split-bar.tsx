@@ -25,7 +25,13 @@ export function SplitBar({
 }) {
   const tall = size === "tall";
   const thin = size === "thin";
-  const height = tall ? "h-12" : thin ? "h-2.5" : "h-7";
+  const height = tall ? "h-12" : thin ? "h-2.5" : "h-10";
+  // Every segment is its own rounded piece, so each person reads as a block.
+  const radius = tall
+    ? "rounded-[0.875rem]"
+    : thin
+      ? "rounded-full"
+      : "rounded-[0.75rem]";
   const total = segments.reduce((sum, s) => sum + s.shares, 0);
   // Read by screen readers, so it is in pt-BR.
   const label =
@@ -39,7 +45,8 @@ export function SplitBar({
         role="img"
         aria-label={label}
         className={cn(
-          "rounded-md border-2 border-dashed border-rule",
+          "border-2 border-dashed border-rule",
+          radius,
           height,
           className,
         )}
@@ -51,17 +58,15 @@ export function SplitBar({
     <div
       role="img"
       aria-label={label}
-      className={cn("flex", thin ? "gap-0.5" : "gap-[3px]", height, className)}
+      className={cn("flex", thin ? "gap-[3px]" : "gap-1", height, className)}
     >
-      {segments.map((s, i) => (
+      {segments.map((s) => (
         <div
           key={s.userId}
           className={cn(
             "split-segment @container flex min-w-1.5 items-center overflow-hidden font-bold",
-            tall ? "text-xs" : "text-[0.6875rem]",
-            i === 0 && (thin ? "rounded-l-full" : "rounded-l-md"),
-            i === segments.length - 1 &&
-              (thin ? "rounded-r-full" : "rounded-r-md"),
+            tall ? "text-sm" : "text-[0.8125rem]",
+            radius,
           )}
           style={{
             flexGrow: s.shares,

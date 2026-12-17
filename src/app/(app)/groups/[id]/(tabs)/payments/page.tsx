@@ -44,7 +44,7 @@ export default async function Payments({
       ) : (
         <ul
           aria-label="Pagamentos registrados"
-          className="divide-y divide-rule border-b border-rule"
+          className="mx-4 mt-3 divide-y divide-rule overflow-hidden rounded-3xl bg-paper shadow-card"
         >
           {payments.map((p) => {
             const row = (
@@ -53,7 +53,6 @@ export default async function Payments({
                   name={nameOf(p.paidBy)}
                   color={colorOf(p.paidBy)}
                   emoji={avatarOf(p.paidBy)}
-                  size="sm"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-graphite">
@@ -61,7 +60,7 @@ export default async function Payments({
                     {firstName(nameOf(p.paidTo))}
                   </p>
                   <p className="text-sm text-pencil">
-                    Registrado por {firstName(nameOf(p.recordedBy))},{" "}
+                    Registrado por {firstName(nameOf(p.recordedBy))} ·{" "}
                     {formatDateTime(p.createdAt)}
                   </p>
                 </div>
@@ -73,13 +72,11 @@ export default async function Payments({
             return (
               <li key={p.id}>
                 {archived ? (
-                  <div className="flex items-center gap-3 px-4 py-3.5">
-                    {row}
-                  </div>
+                  <div className="flex items-center gap-3 px-4 py-3">{row}</div>
                 ) : (
                   <Link
                     href={`/groups/${group.id}/payments/${p.id}`}
-                    className="flex items-center gap-3 px-4 py-3.5 outline-none focus-visible:bg-secondary active:bg-secondary"
+                    className="flex items-center gap-3 px-4 py-3 outline-none focus-visible:bg-secondary active:bg-secondary"
                   >
                     {row}
                   </Link>

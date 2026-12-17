@@ -1,14 +1,12 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { GroupAvatar } from "@/components/group-avatar";
-import { ActionBar } from "@/components/layout-parts";
-import { ProfileMenu } from "@/components/profile-menu";
+import { HomeBottomBar } from "@/components/home-bottom-bar";
 import { SplitBar } from "@/components/split-bar";
 import { TedLogo } from "@/components/ted-logo";
-import { Button } from "@/components/ui/button";
 import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
-import { colorInGroup, PERSON_COLORS, plural } from "@/lib/format";
+import { colorInGroup, firstName, PERSON_COLORS, plural } from "@/lib/format";
 
 export default async function Home() {
   const me = await repo.currentUser();
@@ -20,23 +18,21 @@ export default async function Home() {
   const archivedCount = allGroups.length - groups.length;
 
   return (
-    <>
-      <header className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+    <div className="flex flex-1 flex-col bg-desk">
+      <header className="flex items-center px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2">
         <TedLogo />
-        <ProfileMenu
-          name={me.name}
-          color={PERSON_COLORS[0]}
-          emoji={avatarEmoji(me.avatar)}
-        />
       </header>
 
       <main className="flex-1 pb-4">
-        <h1 className="px-4 pt-4 pb-3 text-[1.75rem] leading-tight font-bold text-ink">
-          Seus grupos
-        </h1>
+        <div className="px-5 pt-4 pb-1">
+          <p className="text-pencil">Oi, {firstName(me.name)}</p>
+          <h1 className="text-[2rem] leading-tight font-extrabold tracking-[-0.01em] text-ink">
+            Seus grupos
+          </h1>
+        </div>
 
         {groups.length === 0 ? (
-          <div className="px-4 py-10">
+          <div className="mx-4 mt-4 rounded-3xl bg-paper p-5 shadow-card">
             <p className="text-lg text-graphite">
               Você ainda não está em nenhum grupo.
             </p>
@@ -46,9 +42,10 @@ export default async function Home() {
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-rule border-y border-rule">
+          <ul className="flex flex-col gap-3 px-4 pt-3.5">
             {groups.map((g) => {
               const mine = g.members.find((m) => m.userId === me.id);
+              const myShares = mine?.role === "participant" ? mine.shares : 0;
               const segments = g.members
                 .filter((m) => m.role === "participant")
                 .map((m) => ({
@@ -61,30 +58,30 @@ export default async function Home() {
                 <li key={g.id}>
                   <Link
                     href={`/groups/${g.id}`}
-                    className="flex items-center gap-3 px-4 py-4 outline-none focus-visible:bg-secondary active:bg-secondary"
+                    className="flex flex-col gap-4 rounded-3xl bg-paper p-[1.125rem] shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary"
                   >
-                    <GroupAvatar name={g.name} avatar={g.avatar} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-bold text-ink">
-                        {g.name}
-                      </p>
-                      <p className="mt-0.5 text-sm text-pencil">
-                        {plural(g.members.length, "pessoa", "pessoas")}
-                        {", "}
-                        {mine?.role === "participant"
-                          ? `você participa com ${plural(mine.shares, "cota", "cotas")}`
-                          : "você só acompanha"}
-                      </p>
-                      <SplitBar
-                        segments={segments}
-                        size="thin"
-                        className="mt-3"
+                    <div className="flex items-center gap-3.5">
+                      <GroupAvatar
+                        name={g.name}
+                        avatar={g.avatar}
+                        className="size-12 rounded-[0.875rem] text-[1.625rem]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-lg font-bold text-ink">
+                          {g.name}
+                        </p>
+                        <p className="mt-0.5 text-sm text-pencil">
+                          {plural(g.members.length, "pessoa", "pessoas")}
+                          {" · "}
+                          {plural(myShares, "cota", "cotas")}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        aria-hidden
+                        className="size-5 shrink-0 text-pencil"
                       />
                     </div>
-                    <ChevronRight
-                      aria-hidden
-                      className="size-5 shrink-0 text-pencil"
-                    />
+                    <SplitBar segments={segments} size="thin" />
                   </Link>
                 </li>
               );
@@ -92,10 +89,10 @@ export default async function Home() {
           </ul>
         )}
         {archivedCount > 0 && (
-          <p className="px-4 pt-6 text-center text-sm">
+          <p className="px-4 pt-4 text-center text-[0.9375rem]">
             <Link
               href="/archived"
-              className="text-pencil underline decoration-rule underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex min-h-11 items-center px-3 text-ink underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {archivedCount === 1
                 ? "1 grupo arquivado"
@@ -105,14 +102,11 @@ export default async function Home() {
         )}
       </main>
 
-      <ActionBar>
-        <Button asChild size="lg" className="w-full">
-          <Link href="/groups/new">
-            <Plus />
-            Criar grupo
-          </Link>
-        </Button>
-      </ActionBar>
-    </>
+      <HomeBottomBar
+        name={me.name}
+        color={PERSON_COLORS[0]}
+        emoji={avatarEmoji(me.avatar)}
+      />
+    </div>
   );
 }

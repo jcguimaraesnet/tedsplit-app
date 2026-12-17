@@ -16,7 +16,7 @@ export function GroupTabs({ groupId }: { groupId: string }) {
   return (
     <nav
       aria-label="Seções do grupo"
-      className="flex border-b border-rule px-2"
+      className="mx-4 mt-3.5 grid grid-cols-3 gap-1 rounded-2xl bg-rule/60 p-1"
     >
       {tabs.map((t) => {
         const active = pathname === t.href;
@@ -26,18 +26,14 @@ export function GroupTabs({ groupId }: { groupId: string }) {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex min-h-12 flex-1 items-center justify-center text-base outline-none",
+              "flex min-h-11 items-center justify-center rounded-xl text-[0.9375rem] outline-none",
               "focus-visible:ring-3 focus-visible:ring-ring/50",
-              active ? "font-bold text-ink" : "text-pencil",
+              active
+                ? "bg-paper font-bold text-ink shadow-[0_1px_3px_rgb(28_61_150/0.12)]"
+                : "text-graphite",
             )}
           >
             {t.label}
-            {active && (
-              <span
-                aria-hidden
-                className="absolute inset-x-4 bottom-0 h-[3px] rounded-t-full bg-ink"
-              />
-            )}
           </Link>
         );
       })}

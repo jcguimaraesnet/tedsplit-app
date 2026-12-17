@@ -8,6 +8,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Contas
 
 - Login com Google ou com e-mail e senha.
+- **Abertura:** quem não tem sessão cai primeiro na abertura, com o Ted, uma conversa de exemplo e três caminhos: "Entrar com Google", "Criar conta" e "Entrar com e-mail". Ela avisa que continuar é aceitar os termos de uso e a política de privacidade.
 - O cadastro sempre exige uma **chave Pix**, tanto de quem chega pelo link de amizade de alguém quanto de quem se cadastra sem link.
 - A chave Pix de uma pessoa só aparece para os membros dos grupos que ela tem em comum com eles. A própria pessoa pode trocar a chave quando quiser.
 - **Avatar:** no cadastro por e-mail e senha, e numa etapa logo depois do cadastro pelo Google (junto com a chave Pix), a pessoa pode escolher um avatar ou ficar com as iniciais. Dá para trocar depois em "Sua conta". As opções são temas genéricos, sem personagens licenciados (ver `docs/design.md`).
@@ -20,7 +21,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). Gerar um link novo faz o antigo parar de funcionar; os amigos que já existem continuam.
 - Quem abre o link e já tem conta vê o convite e toca em "Aceitar amizade de Ana". Quem não tem conta faz o cadastro normal (Google ou e-mail e senha) e já termina amigo de quem mandou o link.
 - **Amigos pelo grupo:** quem entra num grupo vira amigo de todos os membros dele.
-- A tela **Amigos** abre pelo menu do avatar, na tela inicial. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
+- A tela **Amigos** abre pela barra de navegação da tela inicial. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
 
 ### Grupos
 
@@ -104,7 +105,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 ### Feed
 
-- O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pelo menu do avatar, na tela inicial.
+- O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pela barra de navegação da tela inicial.
 - É alimentado por um histórico de eventos e também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas e pagamentos, muda o rateio e exclui ou arquiva o grupo.
 - Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
 - **Nenhum evento é apagado.** Excluir uma despesa ou um grupo não remove os eventos correspondentes. Os eventos de um grupo excluído continuam visíveis para quem era membro dele, marcados como "(excluído)".
@@ -112,7 +113,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Plataforma
 
 - App web pensado primeiro para o celular e instalável como PWA.
-- **Privacidade e termos de uso**, em páginas públicas (`/privacy` e `/terms`), pedidas pelo login com Google e pela LGPD. O rodapé de "Entrar" e "Criar conta" avisa que usar o app é aceitar as duas, e o menu da conta tem "Privacidade e termos".
+- **Privacidade e termos de uso**, em páginas públicas (`/privacy` e `/terms`), pedidas pelo login com Google e pela LGPD. A abertura e o rodapé de "Entrar" e "Criar conta" avisam que usar o app é aceitar as duas, e a tela "Sua conta" (aba Conta da barra de navegação) tem o link "Privacidade e termos".
   - Responsável pelos dados: Júlio Guimarães. Contato: `contato@tedsplit.app`.
   - Não há exclusão de conta dentro do app: ela é feita a pedido, pelo e-mail de contato, com resposta em até 15 dias. Os dados pessoais saem, e as despesas e os pagamentos da pessoa continuam nos grupos, sem o nome dela.
   - A página de privacidade lista o que o app guarda e quem trata os dados. Ela muda junto com o esquema do banco e com os serviços de `docs/infraestrutura.md`.
