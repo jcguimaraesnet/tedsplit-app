@@ -42,6 +42,7 @@ Os detalhes do servidor (endereços, acessos e outros serviços da mesma máquin
 - `src/lib/data/repository.ts`: o único acesso aos dados. `currentUser()` lê a sessão e manda para "Entrar" quem não tem.
 - `src/lib/auth.ts`: Better Auth. `src/proxy.ts`: manda quem está sem sessão para "Entrar".
 - `src/lib/notify.ts`: avisos por Web Push. `public/sw.js`: o service worker.
+- `src/lib/mcp/`: o MCP só de leitura ("Acesso para agentes"): as ferramentas em `server.ts` e as respostas em `views.ts`. A rota é `src/app/api/mcp/route.ts`.
 - `deploy/`: scripts que rodam no servidor (deploy e backup). `e2e/`: testes Playwright.
 - `src/app/actions.ts`: Server Actions, com validação em Zod.
 - `src/app/(app)/`: telas do app logado. `src/app/(auth)/`: entrar e criar conta.

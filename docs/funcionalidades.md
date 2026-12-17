@@ -90,7 +90,17 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - **Permissão:** logo depois do cadastro, pelos dois caminhos (e-mail e Google), uma tela pergunta "Quer receber avisos no celular?", com "Ativar avisos" e "Agora não". Quem pula liga depois pelo interruptor "Avisos neste aparelho", em "Sua conta". A permissão vale por aparelho.
 - **iPhone:** os avisos só funcionam com o Ted Split na tela de início (iOS 16.4 ou mais novo). No Safari comum, no lugar do botão, a tela explica como adicionar o app à tela de início.
 - Os avisos usam Web Push, o padrão dos navegadores, sem custo (ver `docs/stack.md`).
-- No protótipo, a tela, o pedido de permissão, o interruptor, a caixa "Avisar" e o sino já existem, mas nenhum aviso é enviado: o envio entra junto com o servidor e o banco.
+- Os avisos são enviados de verdade desde 2026-12-17.
+
+### Acesso para agentes (MCP)
+
+- O app tem um **MCP só de leitura** em `https://tedsplit.app/api/mcp`, para agentes de IA, como o Hermes do usuário no WhatsApp. Pedido pelo usuário em 2026-12-17.
+- **Token:** cada pessoa gera o seu em "Sua conta" → "Acesso para agentes". É um por conta e aparece uma vez só, na hora em que é gerado. "Gerar outro token" troca o atual, e "Revogar token" apaga. A tela mostra quando o token foi criado e usado pela última vez.
+- O agente manda o token no cabeçalho `Authorization: Bearer`. Sem um token válido, o MCP responde 401. Ele fica aberto pela internet, protegido só pelo token (decisão do usuário).
+- **Ferramentas:**
+  - `list_groups`: os grupos ativos da pessoa, com o total gasto e o saldo dela em cada um;
+  - `get_group`: um grupo ativo, com os membros (cotas e chaves Pix), os saldos de todos, quem paga quem (com a chave Pix de quem recebe), as últimas 20 despesas e os últimos 10 pagamentos.
+- Só entram os grupos **ativos** (não arquivados) de que a pessoa é membro. O MCP não lança nem muda nada, e e-mails nunca saem por ele. As chaves Pix saem, por decisão do usuário.
 
 ### Feed
 

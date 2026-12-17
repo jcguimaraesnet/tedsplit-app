@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   and,
   arrayContains,
@@ -683,4 +683,59 @@ export async function pushSubscriptionsOf(userId: string): Promise<PushKeys[]> {
     })
     .from(s.pushSubscriptions)
     .where(eq(s.pushSubscriptions.userId, userId));
+}
+
+// ---------- Agent access (MCP, read only) ----------
+
+const hashAgentToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+export type AgentTokenInfo = { createdAt: string; lastUsedAt: string | null };
+
+/** When the person's agent token was created and last used, or null without one. */
+export async function agentTokenOf(
+  userId: string,
+): Promise<AgentTokenInfo | null> {
+  const [row] = await db
+    .select()
+    .from(s.agentTokens)
+    .where(eq(s.agentTokens.userId, userId));
+  if (!row) return null;
+  return {
+    createdAt: iso(row.createdAt),
+    lastUsedAt: row.lastUsedAt ? iso(row.lastUsedAt) : null,
+  };
+}
+
+/**
+ * Creates the person's agent token, replacing the one they had, and returns
+ * it. Only its hash is stored, so this is the one time it can be shown.
+ */
+export async function createAgentToken(userId: string): Promise<string> {
+  const token = `tsk_${randomBytes(32).toString("base64url")}`;
+  const tokenHash = hashAgentToken(token);
+  await db
+    .insert(s.agentTokens)
+    .values({ userId, tokenHash })
+    .onConflictDoUpdate({
+      target: s.agentTokens.userId,
+      set: { tokenHash, createdAt: new Date(), lastUsedAt: null },
+    });
+  return token;
+}
+
+export async function revokeAgentToken(userId: string) {
+  await db.delete(s.agentTokens).where(eq(s.agentTokens.userId, userId));
+}
+
+/** Whose agent token this is, or null. Also records the use. */
+export async function userIdByAgentToken(
+  token: string,
+): Promise<string | null> {
+  const [row] = await db
+    .update(s.agentTokens)
+    .set({ lastUsedAt: new Date() })
+    .where(eq(s.agentTokens.tokenHash, hashAgentToken(token)))
+    .returning({ userId: s.agentTokens.userId });
+  return row?.userId ?? null;
 }

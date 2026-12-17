@@ -52,6 +52,11 @@ export default function Privacy() {
             avisos, e a data dos lembretes de dívida enviados.
           </li>
           <li>
+            <strong className="text-ink">Acesso para agentes:</strong> se você
+            gerar um token, o app guarda só uma versão embaralhada dele e as
+            datas de criação e do último uso.
+          </li>
+          <li>
             <strong className="text-ink">Sessões:</strong> o endereço IP e o
             navegador de cada login, para manter você conectado e barrar
             tentativas repetidas de senha.
@@ -74,6 +79,10 @@ export default function Privacy() {
             adicionar a um grupo.
           </li>
           <li>Quem recebe o seu link de amizade vê o seu nome.</li>
+          <li>
+            Um agente com o seu token de acesso vê o mesmo que você nos seus
+            grupos ativos, inclusive as chaves Pix, e não consegue mudar nada.
+          </li>
           <li>O seu e-mail não aparece para ninguém.</li>
         </LegalList>
       </LegalSection>
@@ -99,6 +108,10 @@ export default function Privacy() {
             enviadas para o e-mail de contato.
           </li>
         </LegalList>
+        <p>
+          Se você ligar um agente de IA aos seus grupos, o que ele lê passa
+          também pelos serviços que você escolheu para ele.
+        </p>
       </LegalSection>
 
       <LegalSection title="Cookies">

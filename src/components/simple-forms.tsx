@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -140,6 +141,28 @@ export function ProfileForm({
         <div className="border-t border-rule pt-5">
           <NotificationsSwitch vapidKey={vapidKey} />
         </div>
+        <Link
+          href="/account/agent-access"
+          className="-mx-1 flex items-center gap-4 rounded-lg border-t border-rule px-1 pt-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <span className="flex-1">
+            <span className="block font-bold text-graphite">
+              Acesso para agentes
+            </span>
+            <span className="block text-sm text-pencil">
+              Deixe um agente de IA consultar os seus grupos ativos pelo MCP.
+            </span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 text-pencil" />
+        </Link>
+        <p className="border-t border-rule pt-3">
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Privacidade e termos
+          </Link>
+        </p>
       </div>
       <ActionBar>
         <Button type="submit" size="lg" className="w-full" disabled={pending}>

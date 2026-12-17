@@ -735,3 +735,21 @@ export async function deletePushSubscription(
   await repo.deletePushSubscription(me.id, String(endpoint));
   return { ok: true };
 }
+
+// ---------- Agent access (MCP, read only) ----------
+
+/** Creates the person's agent token (replacing the old one) and returns it, the one time it can be shown. */
+export async function generateAgentToken(): Promise<{
+  ok: true;
+  token: string;
+}> {
+  const me = await repo.currentUser();
+  const token = await repo.createAgentToken(me.id);
+  return { ok: true, token };
+}
+
+export async function revokeAgentToken(): Promise<FormState> {
+  const me = await repo.currentUser();
+  await repo.revokeAgentToken(me.id);
+  return { ok: true };
+}

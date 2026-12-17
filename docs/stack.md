@@ -13,7 +13,7 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 
 | Tema | Definição |
 |---|---|
-| Framework | Next.js (App Router) + TypeScript, na última versão estável. Server Actions nas mutações; Route Handlers só em `/api/auth/*` e `/api/health` |
+| Framework | Next.js (App Router) + TypeScript, na última versão estável. Server Actions nas mutações; Route Handlers só em `/api/auth/*`, `/api/health` e `/api/mcp` |
 | Banco | Postgres 18 (imagem alpine), dedicado e em container |
 | ORM | Drizzle. Migrations em SQL, geradas pelo `drizzle-kit` e versionadas no repo. No deploy, um serviço `migrate` as aplica com o migrator do `drizzle-orm` (o `drizzle-kit` não entra na imagem standalone) |
 | Login | Better Auth com **Google e com e-mail e senha**, os dois em produção. Sessões no Postgres. Contas com o mesmo e-mail verificado se vinculam |
@@ -21,6 +21,7 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 | E-mail | **Resend**, para verificação do endereço e "esqueci a senha". As alternativas descartadas estão em `docs/infraestrutura.md` |
 | Interface | Tailwind + shadcn/ui, pensado primeiro para o celular e instalável como PWA |
 | Avisos no celular | **Web Push**, o padrão dos navegadores: service worker do PWA, chaves VAPID e a biblioteca `web-push`, com as inscrições dos aparelhos no Postgres. Os servidores de push do Google, da Apple e da Mozilla entregam de graça, sem conta nem serviço novo. No iPhone, só com o app na tela de início. Sem as chaves VAPID, o envio só fica no log (`src/lib/notify.ts`) |
+| MCP | O servidor oficial (`@modelcontextprotocol/sdk`), em Streamable HTTP sem sessão, num Route Handler (`src/app/api/mcp/route.ts`). Respostas em JSON, uma por POST, sem container novo |
 | Validação e formulários | Zod em tudo. React Hook Form só no formulário de rateio do grupo (uma linha de cotas por membro); `useActionState` nos outros, inclusive o de despesa (descrição, valor, data e "pago por") |
 | Testes | Vitest com fast-check, para as invariantes de dinheiro. Playwright entrando por e-mail e senha com usuários do seed, sem passar pelo OAuth do Google |
 | Ferramentas | pnpm, Biome e Node LTS |

@@ -275,3 +275,16 @@ export const pushSubscriptions = pgTable(
     index("push_subscriptions_user_idx").on(t.userId),
   ],
 );
+
+/**
+ * The person's token for agents (MCP, read only): one per person. Only its
+ * SHA-256 is stored; the token itself is shown once, when it is created.
+ */
+export const agentTokens = pgTable("agent_tokens", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: createdAt(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+});
