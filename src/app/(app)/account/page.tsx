@@ -1,4 +1,4 @@
-import { Bot, ShieldCheck } from "lucide-react";
+import { Bot } from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { TopBar } from "@/components/layout-parts";
@@ -26,14 +26,6 @@ export default async function Account() {
               className={topBarButton}
             >
               <Bot aria-hidden className="size-[1.375rem]" />
-            </Link>
-            <Link
-              href="/privacy"
-              aria-label="Privacidade e termos"
-              title="Privacidade e termos"
-              className={topBarButton}
-            >
-              <ShieldCheck aria-hidden className="size-[1.375rem]" />
             </Link>
             <form action={signOut}>
               <button
