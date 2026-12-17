@@ -619,16 +619,14 @@ export async function remindDebt(
   const debtor = firstName(users[debtorId]?.name ?? "");
   if (!debt) return { message: `${debtor} não te deve nada neste grupo.` };
   // One reminder per day per person, so the bell never turns into nagging.
-  const today = todayInBrasilia();
-  if ((await repo.remindedToday(groupId, userId, today)).includes(debtorId)) {
-    return { message: alreadyRemindedMessage(debtor) };
-  }
-  await repo.recordReminder({
+  // The insert itself decides, so two taps at once still send one reminder.
+  const recorded = await repo.recordReminder({
     groupId,
     fromId: userId,
     toId: debtorId,
-    date: today,
+    date: todayInBrasilia(),
   });
+  if (!recorded) return { message: alreadyRemindedMessage(debtor) };
   notifyUser(debtorId, {
     title: "Lembrete de dívida",
     body: `Lembrete de ${firstName(users[userId]?.name ?? "")}: você deve ${formatBRL(debt.amountCents)} em “${group.name}”.`,

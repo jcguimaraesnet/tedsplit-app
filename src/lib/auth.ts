@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 
@@ -40,6 +41,9 @@ export const auth = betterAuth({
     // The account works right away; verification matters for joining a
     // Google account with the same e-mail.
     requireEmailVerification: false,
+    // A new password ends every session, including one opened by someone who
+    // signed up with this e-mail before its owner.
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
@@ -51,6 +55,12 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
+    // Whoever confirms the e-mail owns the account: every earlier session ends
+    // (someone else may have signed up with it). The person confirming gets a
+    // new session right after, from autoSignInAfterVerification.
+    afterEmailVerification: async (user) => {
+      await db.delete(schema.session).where(eq(schema.session.userId, user.id));
+    },
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
