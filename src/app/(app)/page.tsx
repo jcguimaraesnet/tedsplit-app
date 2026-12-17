@@ -12,10 +12,10 @@ import { colorInGroup, PERSON_COLORS, plural } from "@/lib/format";
 
 export default async function Home() {
   const me = await repo.currentUser();
-  const [allGroups, users] = await Promise.all([
-    repo.groupsOfUser(me.id),
-    repo.usersById(),
-  ]);
+  const allGroups = await repo.groupsOfUser(me.id);
+  const users = await repo.usersById(
+    allGroups.flatMap((g) => g.members.map((m) => m.userId)),
+  );
   const groups = allGroups.filter((g) => !g.archivedAt);
   const archivedCount = allGroups.length - groups.length;
 

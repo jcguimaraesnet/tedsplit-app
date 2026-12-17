@@ -1,5 +1,6 @@
 import { NotificationsPrompt } from "@/components/notification-settings";
 import { TedLogo } from "@/components/ted-logo";
+import { vapidPublicKey } from "@/lib/notify";
 
 export const metadata = { title: "Avisos" };
 
@@ -17,7 +18,7 @@ export default function EnableNotifications() {
           lembrar de uma dívida. Só isso.
         </p>
       </header>
-      <NotificationsPrompt />
+      <NotificationsPrompt vapidKey={vapidPublicKey} />
     </>
   );
 }

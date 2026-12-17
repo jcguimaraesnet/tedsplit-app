@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { SplitBar } from "@/components/split-bar";
 import { TedLogo } from "@/components/ted-logo";
 import { PERSON_COLORS } from "@/lib/format";
+import { getSession } from "@/lib/session";
 
 // Example split bar: four people with different shares.
 const example = [
@@ -11,7 +13,12 @@ const example = [
   { userId: "d", name: "Paulo Nogueira", shares: 3, color: PERSON_COLORS[3] },
 ];
 
-export default function AuthLayout({ children }: { children: ReactNode }) {
+export default async function AuthLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  if (await getSession()) redirect("/");
   return (
     <main className="flex flex-1 flex-col px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10">
       <TedLogo size="lg" />

@@ -1,15 +1,18 @@
 "use server";
 
+import { isAPIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { auth, googleEnabled } from "@/lib/auth";
 import { AVATAR_IDS, GROUP_AVATAR_IDS } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
 import { formatBRL, parseBRL } from "@/lib/domain/money";
 import { computeBalances, groupTransfers } from "@/lib/domain/split";
 import type { Group } from "@/lib/domain/types";
 import { firstName, todayInBrasilia } from "@/lib/format";
-import { notifyUser } from "@/lib/notify";
+import { isPushEndpoint, notifyUser } from "@/lib/notify";
 
 // Validation messages are user-facing, so they are in pt-BR.
 
@@ -69,7 +72,7 @@ const amountField = z.string().transform((text, ctx) => {
   return cents;
 });
 
-// ---------- Account (prototype: no real authentication yet) ----------
+// ---------- Account ----------
 
 /** Optional avatar: an avatar id, or an empty string for the initials. */
 const avatarField = z
@@ -77,33 +80,48 @@ const avatarField = z
   .optional()
   .transform((v) => v || null);
 
-export async function signInWithGoogle() {
-  redirect("/");
+/** Better Auth's error code, when the error came from it. */
+function authErrorCode(error: unknown): string | undefined {
+  return isAPIError(error)
+    ? (error.body?.code ?? error.status.toString())
+    : undefined;
 }
 
+const TOO_MANY_TRIES =
+  "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
+
 /**
- * Signing up with Google still needs a Pix key, so it goes to /welcome first,
- * carrying the friend link the person came from, if any.
+ * Google sign-in, for new and returning people alike. Someone new still needs
+ * a Pix key, so Google sends them to /welcome first, carrying the friend link
+ * they came from, if any.
  */
-export async function signUpWithGoogle(form: FormData) {
+export async function signInWithGoogle(form: FormData) {
+  if (!googleEnabled) redirect("/sign-in");
   const friend = String(form.get("friend") ?? "");
-  redirect(
-    friend ? `/welcome?friend=${encodeURIComponent(friend)}` : "/welcome",
-  );
+  const welcome = friend
+    ? `/welcome?friend=${encodeURIComponent(friend)}`
+    : "/welcome";
+  const result = await auth.api.signInSocial({
+    body: {
+      provider: "google",
+      callbackURL: "/",
+      newUserCallbackURL: welcome,
+      errorCallbackURL: "/sign-in?erro=google",
+    },
+    headers: await headers(),
+  });
+  if (!result.url) redirect("/sign-in?erro=google");
+  redirect(result.url);
 }
 
 /**
  * Whoever signs up from a friend link becomes a friend of the link's owner. A
  * link that no longer works is ignored: the account is still created.
- * Prototype: there is no new account yet, so the signed-in person stands in.
  */
-async function befriendFromLink(code: string | undefined) {
+async function befriendFromLink(userId: string, code: string | undefined) {
   if (!code) return;
-  const [owner, me] = await Promise.all([
-    repo.findUserByFriendCode(code),
-    repo.currentUser(),
-  ]);
-  if (owner && owner.id !== me.id) await repo.befriend(owner.id, me.id);
+  const owner = await repo.findUserByFriendCode(code);
+  if (owner && owner.id !== userId) await repo.befriend(owner.id, userId);
 }
 
 const signInSchema = z.object({
@@ -114,13 +132,27 @@ const signInSchema = z.object({
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const r = signInSchema.safeParse(Object.fromEntries(form));
   if (!r.success) return { errors: fieldErrors(r.error) };
+  try {
+    await auth.api.signInEmail({
+      body: { email: r.data.email, password: r.data.password },
+      headers: await headers(),
+    });
+  } catch (error) {
+    const code = authErrorCode(error);
+    if (code === "429") return { message: TOO_MANY_TRIES };
+    if (code) return { message: "E-mail ou senha não conferem." };
+    throw error;
+  }
   redirect("/");
 }
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Digite o seu nome."),
   email: z.email("Digite um e-mail válido."),
-  password: z.string().min(8, "A senha precisa de pelo menos 8 caracteres."),
+  password: z
+    .string()
+    .min(8, "A senha precisa de pelo menos 8 caracteres.")
+    .max(128, "Use até 128 caracteres."),
   pixKey: z
     .string()
     .trim()
@@ -132,8 +164,88 @@ const signUpSchema = z.object({
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const r = signUpSchema.safeParse(Object.fromEntries(form));
   if (!r.success) return { errors: fieldErrors(r.error) };
-  await befriendFromLink(r.data.friend);
+  const { name, email, password, pixKey, avatar, friend } = r.data;
+  let userId: string;
+  try {
+    const result = await auth.api.signUpEmail({
+      body: { name, email, password, pixKey, avatar: avatar ?? undefined },
+      headers: await headers(),
+    });
+    userId = result.user.id;
+  } catch (error) {
+    const code = authErrorCode(error);
+    if (code === "429") return { message: TOO_MANY_TRIES };
+    if (code?.startsWith("USER_ALREADY_EXISTS")) {
+      return {
+        errors: {
+          email: "Já existe uma conta com este e-mail. Entre com ela.",
+        },
+      };
+    }
+    if (code) return { message: "Não deu para criar a conta. Tente de novo." };
+    throw error;
+  }
+  await befriendFromLink(userId, friend);
   redirect("/enable-notifications");
+}
+
+export async function signOut() {
+  await auth.api.signOut({ headers: await headers() });
+  redirect("/sign-in");
+}
+
+const forgotSchema = z.object({ email: z.email("Digite um e-mail válido.") });
+
+/** Sends the "trocar a senha" e-mail. Says the same whether the account exists. */
+export async function requestPasswordReset(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const r = forgotSchema.safeParse(Object.fromEntries(form));
+  if (!r.success) return { errors: fieldErrors(r.error) };
+  try {
+    await auth.api.requestPasswordReset({
+      body: { email: r.data.email, redirectTo: "/reset-password" },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (authErrorCode(error) === "429") return { message: TOO_MANY_TRIES };
+    if (!isAPIError(error)) throw error;
+  }
+  return {
+    ok: true,
+    message:
+      "Se existir uma conta com esse e-mail, mandamos um link para trocar a senha.",
+  };
+}
+
+const resetSchema = z.object({
+  token: z.string().min(1),
+  password: z
+    .string()
+    .min(8, "A senha precisa de pelo menos 8 caracteres.")
+    .max(128, "Use até 128 caracteres."),
+});
+
+export async function resetPassword(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const r = resetSchema.safeParse(Object.fromEntries(form));
+  if (!r.success) return { errors: fieldErrors(r.error) };
+  try {
+    await auth.api.resetPassword({
+      body: { token: r.data.token, newPassword: r.data.password },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (!isAPIError(error)) throw error;
+    return {
+      message:
+        "Este link expirou ou já foi usado. Peça outro em “Esqueci a senha”.",
+    };
+  }
+  return { ok: true };
 }
 
 const profileSchema = z.object({
@@ -159,9 +271,9 @@ export async function completeSignUp(
   const r = welcomeSchema.safeParse(Object.fromEntries(form));
   if (!r.success) return { errors: fieldErrors(r.error) };
   const { friend, ...profile } = r.data;
-  const me = await repo.currentUser();
+  const me = await repo.currentUser({ allowIncomplete: true });
   await repo.updateProfile(me.id, profile);
-  await befriendFromLink(friend);
+  await befriendFromLink(me.id, friend);
   revalidatePath("/", "layout");
   redirect("/enable-notifications");
 }
@@ -269,7 +381,7 @@ export async function addFriendsToGroup(
   // No revalidation, as in acceptFriendship: the form moves on to the split
   // screen, which is read fresh.
   await repo.addMembers(groupId, userId, userIds);
-  const users = await repo.usersById();
+  const users = await repo.usersById(userIds);
   return {
     ok: true,
     message:
@@ -442,9 +554,9 @@ export async function recordPayment(
   });
   // The form offers to notify who received, checked by default.
   if (form.get("notifyPayee") === "on" && paidTo !== userId) {
-    const users = await repo.usersById();
+    const users = await repo.usersById([userId, paidBy]);
     const name = (id: string) => firstName(users[id]?.name ?? "");
-    await notifyUser(paidTo, {
+    notifyUser(paidTo, {
       title: "Pagamento registrado",
       body:
         paidBy === userId
@@ -499,7 +611,7 @@ export async function remindDebt(
   const [expenses, payments, users] = await Promise.all([
     repo.groupExpenses(groupId),
     repo.groupPayments(groupId),
-    repo.usersById(),
+    repo.usersById([userId, debtorId]),
   ]);
   const debt = groupTransfers(group, expenses, payments).find(
     (t) => t.from === debtorId && t.to === userId,
@@ -517,7 +629,7 @@ export async function remindDebt(
     toId: debtorId,
     date: today,
   });
-  await notifyUser(debtorId, {
+  notifyUser(debtorId, {
     title: "Lembrete de dívida",
     body: `Lembrete de ${firstName(users[userId]?.name ?? "")}: você deve ${formatBRL(debt.amountCents)} em “${group.name}”.`,
     url: `/groups/${groupId}/balances`,
@@ -592,5 +704,36 @@ export async function unarchiveGroup(groupId: string): Promise<FormState> {
   const { userId } = await requireMembership(groupId);
   await repo.setArchived(groupId, userId, false);
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// ---------- Notices on this device ----------
+
+const pushSchema = z.object({
+  endpoint: z.string().max(2000).refine(isPushEndpoint),
+  keys: z.object({
+    p256dh: z.string().min(1).max(200),
+    auth: z.string().min(1).max(100),
+  }),
+});
+
+/** Saves this device's Web Push subscription for the signed-in person. */
+export async function savePushSubscription(input: unknown): Promise<FormState> {
+  const r = pushSchema.safeParse(input);
+  if (!r.success) return { message: "Este navegador não aceitou os avisos." };
+  const me = await repo.currentUser();
+  await repo.savePushSubscription(me.id, {
+    endpoint: r.data.endpoint,
+    p256dh: r.data.keys.p256dh,
+    auth: r.data.keys.auth,
+  });
+  return { ok: true };
+}
+
+export async function deletePushSubscription(
+  endpoint: string,
+): Promise<FormState> {
+  const me = await repo.currentUser();
+  await repo.deletePushSubscription(me.id, String(endpoint));
   return { ok: true };
 }

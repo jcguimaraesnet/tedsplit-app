@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
 import { colorOfUser, firstName } from "@/lib/format";
+import { getSession } from "@/lib/session";
 
 export const metadata = { title: "Convite de amizade" };
 
@@ -15,6 +16,10 @@ export default async function FriendInvite({
   params,
 }: PageProps<"/friend/[code]">) {
   const { code } = await params;
+  // Without an account yet, the link leads to signing up, already as a friend.
+  if (!(await getSession())) {
+    redirect(`/sign-up?friend=${encodeURIComponent(code)}`);
+  }
   const [owner, me] = await Promise.all([
     repo.findUserByFriendCode(code),
     repo.currentUser(),
@@ -66,22 +71,10 @@ export default async function FriendInvite({
             </Button>
           </>
         ) : (
-          <>
-            <p className="mt-2 max-w-sm text-graphite">
-              Ao aceitar, vocês entram na lista de amigos um do outro e podem se
-              adicionar nos grupos, sem convite a cada evento.
-            </p>
-            {/* With real sign-in, only people without a session see this. */}
-            <p className="mt-6 text-sm text-pencil">
-              Ainda não usa o Ted Split?{" "}
-              <Link
-                href={`/sign-up?friend=${encodeURIComponent(code)}`}
-                className="font-bold text-ink underline underline-offset-4"
-              >
-                Criar conta
-              </Link>
-            </p>
-          </>
+          <p className="mt-2 max-w-sm text-graphite">
+            Ao aceitar, vocês entram na lista de amigos um do outro e podem se
+            adicionar nos grupos, sem convite a cada evento.
+          </p>
         )}
       </section>
       {!already && <AcceptFriendForm code={code} firstName={name} />}

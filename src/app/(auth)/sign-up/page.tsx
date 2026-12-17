@@ -1,4 +1,5 @@
 import { SignUpForm } from "@/components/simple-forms";
+import { googleEnabled } from "@/lib/auth";
 import * as repo from "@/lib/data/repository";
 
 export const metadata = { title: "Criar conta" };
@@ -10,6 +11,7 @@ export default async function SignUp({ searchParams }: PageProps<"/sign-up">) {
   return (
     <SignUpForm
       friend={owner && code ? { code, name: owner.name } : undefined}
+      googleEnabled={googleEnabled}
     />
   );
 }

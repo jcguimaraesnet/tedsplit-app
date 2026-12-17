@@ -1,157 +1,264 @@
 import { randomBytes } from "node:crypto";
-import { connection } from "next/server";
-import { friendPair, sameFriendship } from "@/lib/domain/friends";
+import {
+  and,
+  arrayContains,
+  asc,
+  desc,
+  eq,
+  inArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { newFriendCode } from "@/lib/auth";
+import { db, schema as s } from "@/lib/db";
+import { friendPair } from "@/lib/domain/friends";
 import type {
   ActivityEntry,
   ActivityEvent,
   DebtReminder,
-  DeletedGroup,
   Expense,
-  Friendship,
   Group,
   Member,
   Payment,
   User,
 } from "@/lib/domain/types";
-import { createSeedData } from "./seed";
+import { getSession } from "@/lib/session";
 
-// Prototype: data lives in memory, in the server process, and goes back to the
-// seed when the server restarts. This module is the only way into the data, so it
-// can be swapped for Postgres (Drizzle) without touching the screens.
+// The only way into the data. Screens and actions call these functions and
+// never touch the database directly.
 
-export type Database = {
-  users: User[];
-  groups: Group[];
-  expenses: Expense[];
-  payments: Payment[];
-  /** The activity feed is never trimmed: entries outlive deleted expenses and groups. */
-  activity: ActivityEntry[];
-  deletedGroups: DeletedGroup[];
-  friendships: Friendship[];
-  reminders: DebtReminder[];
-};
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Executor = typeof db | Tx;
 
-const globalStore = globalThis as unknown as { __tedsplit?: Database };
-
-function db(): Database {
-  globalStore.__tedsplit ??= createSeedData();
-  // A store created by an older version of this file, kept alive across hot
-  // reloads, may miss newer collections.
-  globalStore.__tedsplit.deletedGroups ??= [];
-  globalStore.__tedsplit.friendships ??= [];
-  globalStore.__tedsplit.reminders ??= [];
-  for (const u of globalStore.__tedsplit.users) {
-    u.friendCode ??= randomBytes(16).toString("base64url");
-  }
-  for (const a of globalStore.__tedsplit.activity) {
-    // Older stores call deleting a payment "payment-undone".
-    if ((a.event.type as string) === "payment-undone") {
-      a.event = { ...a.event, type: "payment-deleted" } as ActivityEvent;
-    }
-  }
-  return globalStore.__tedsplit;
-}
-
-/** Marks the read as dynamic: data changes with every action. */
-async function read<T>(fn: (d: Database) => T): Promise<T> {
-  await connection();
-  return structuredClone(fn(db()));
-}
-
+/** Short random ids with a prefix, like g-3fZk9QwL1x0A. */
 function newId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  return `${prefix}-${randomBytes(9).toString("base64url")}`;
 }
 
-function now(): string {
-  return new Date().toISOString();
+const iso = (d: Date) => d.toISOString();
+
+async function log(
+  ex: Executor,
+  groupId: string,
+  actorId: string,
+  event: ActivityEvent,
+) {
+  await ex
+    .insert(s.activity)
+    .values({ id: newId("a"), groupId, actorId, event });
 }
 
-function log(groupId: string, actorId: string, event: ActivityEvent) {
-  db().activity.push({ id: newId("a"), groupId, actorId, at: now(), event });
+// ---------- Mapping rows to the domain ----------
+
+function toUser(r: typeof s.user.$inferSelect): User {
+  return {
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    pixKey: r.pixKey,
+    avatar: r.avatar,
+    friendCode: r.friendCode,
+  };
 }
 
-// ---------- Session (prototype: always the same person) ----------
+function toGroup(
+  r: typeof s.groups.$inferSelect,
+  members: (typeof s.groupMembers.$inferSelect)[],
+): Group {
+  return {
+    id: r.id,
+    name: r.name,
+    createdBy: r.createdBy,
+    createdAt: iso(r.createdAt),
+    avatar: r.avatar,
+    simplifyDebts: r.simplifyDebts,
+    archivedAt: r.archivedAt ? iso(r.archivedAt) : null,
+    members: members
+      .filter((m) => m.groupId === r.id)
+      .sort((a, b) => a.position - b.position)
+      .map((m) => ({
+        userId: m.userId,
+        role: m.role,
+        shares: m.shares,
+        joinedAt: iso(m.joinedAt),
+      })),
+  };
+}
 
-export const CURRENT_USER_ID = "u-ana";
+function toExpense(r: typeof s.expenses.$inferSelect): Expense {
+  return { ...r, createdAt: iso(r.createdAt) };
+}
 
-export function currentUser(): Promise<User> {
-  return read((d) => {
-    const u = d.users.find((x) => x.id === CURRENT_USER_ID);
-    if (!u) throw new Error("Current user not found");
-    return u;
-  });
+function toPayment(r: typeof s.payments.$inferSelect): Payment {
+  return { ...r, createdAt: iso(r.createdAt) };
+}
+
+// ---------- Session ----------
+
+/**
+ * The signed-in person. Without a session, goes to the sign-in screen.
+ * Someone who signed up with Google and has no Pix key yet goes to /welcome,
+ * unless the caller is that very step (allowIncomplete).
+ */
+export async function currentUser(
+  options: { allowIncomplete?: boolean } = {},
+): Promise<User> {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  const [row] = await db
+    .select()
+    .from(s.user)
+    .where(eq(s.user.id, session.user.id));
+  if (!row) redirect("/sign-in");
+  const me = toUser(row);
+  if (!me.pixKey && !options.allowIncomplete) redirect("/welcome");
+  return me;
 }
 
 // ---------- Reads ----------
 
-export function usersById(): Promise<Record<string, User>> {
-  return read((d) => Object.fromEntries(d.users.map((u) => [u.id, u])));
+/** The people with these ids, by id. */
+export async function usersById(
+  ids: Iterable<string>,
+): Promise<Record<string, User>> {
+  const list = [...new Set(ids)];
+  if (list.length === 0) return {};
+  const rows = await db.select().from(s.user).where(inArray(s.user.id, list));
+  return Object.fromEntries(rows.map((r) => [r.id, toUser(r)]));
 }
 
-export function groupsOfUser(userId: string): Promise<Group[]> {
-  return read((d) =>
-    d.groups
-      .filter((g) => g.members.some((m) => m.userId === userId))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
-}
-
-export function findGroup(groupId: string): Promise<Group | null> {
-  return read((d) => d.groups.find((g) => g.id === groupId) ?? null);
-}
-
-export function groupExpenses(groupId: string): Promise<Expense[]> {
-  return read((d) =>
-    d.expenses
-      .filter((e) => e.groupId === groupId)
-      .sort(
-        (a, b) =>
-          b.date.localeCompare(a.date) ||
-          b.createdAt.localeCompare(a.createdAt),
+async function loadGroups(
+  where: SQL | undefined,
+  order = desc(s.groups.createdAt),
+): Promise<Group[]> {
+  const rows = await db.select().from(s.groups).where(where).orderBy(order);
+  if (rows.length === 0) return [];
+  const members = await db
+    .select()
+    .from(s.groupMembers)
+    .where(
+      inArray(
+        s.groupMembers.groupId,
+        rows.map((r) => r.id),
       ),
-  );
+    );
+  return rows.map((r) => toGroup(r, members));
 }
 
-export function findExpense(expenseId: string): Promise<Expense | null> {
-  return read((d) => d.expenses.find((e) => e.id === expenseId) ?? null);
+const groupIdsOf = (userId: string) =>
+  db
+    .select({ id: s.groupMembers.groupId })
+    .from(s.groupMembers)
+    .where(eq(s.groupMembers.userId, userId));
+
+/** The person's groups, newest first. */
+export function groupsOfUser(userId: string): Promise<Group[]> {
+  return loadGroups(inArray(s.groups.id, groupIdsOf(userId)));
 }
 
-export function groupPayments(groupId: string): Promise<Payment[]> {
-  return read((d) =>
-    d.payments
-      .filter((p) => p.groupId === groupId)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+export async function findGroup(groupId: string): Promise<Group | null> {
+  const [group] = await loadGroups(eq(s.groups.id, groupId));
+  return group ?? null;
+}
+
+export async function groupExpenses(groupId: string): Promise<Expense[]> {
+  const rows = await db
+    .select()
+    .from(s.expenses)
+    .where(eq(s.expenses.groupId, groupId))
+    .orderBy(desc(s.expenses.date), desc(s.expenses.createdAt));
+  return rows.map(toExpense);
+}
+
+export async function findExpense(expenseId: string): Promise<Expense | null> {
+  const [row] = await db
+    .select()
+    .from(s.expenses)
+    .where(eq(s.expenses.id, expenseId));
+  return row ? toExpense(row) : null;
+}
+
+export async function groupPayments(groupId: string): Promise<Payment[]> {
+  const rows = await db
+    .select()
+    .from(s.payments)
+    .where(eq(s.payments.groupId, groupId))
+    .orderBy(desc(s.payments.createdAt));
+  return rows.map(toPayment);
+}
+
+export async function findPayment(paymentId: string): Promise<Payment | null> {
+  const [row] = await db
+    .select()
+    .from(s.payments)
+    .where(eq(s.payments.id, paymentId));
+  return row ? toPayment(row) : null;
 }
 
 // ---------- Friends ----------
 
 /** The person's friends, by name. */
-export function friendsOf(userId: string): Promise<User[]> {
-  return read((d) => {
-    const ids = new Set(
-      d.friendships
-        .filter((f) => f.userIds.includes(userId))
-        .map((f) => (f.userIds[0] === userId ? f.userIds[1] : f.userIds[0])),
+export async function friendsOf(userId: string): Promise<User[]> {
+  const pairs = await db
+    .select()
+    .from(s.friendships)
+    .where(
+      or(eq(s.friendships.userA, userId), eq(s.friendships.userB, userId)),
     );
-    return d.users
-      .filter((u) => ids.has(u.id))
-      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  });
+  const ids = pairs.map((p) => (p.userA === userId ? p.userB : p.userA));
+  const users = Object.values(await usersById(ids));
+  return users.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
 
-export function areFriends(a: string, b: string): Promise<boolean> {
-  return read((d) => d.friendships.some((f) => sameFriendship(f, a, b)));
+export async function areFriends(a: string, b: string): Promise<boolean> {
+  const [x, y] = friendPair(a, b);
+  const rows = await db
+    .select({ a: s.friendships.userA })
+    .from(s.friendships)
+    .where(and(eq(s.friendships.userA, x), eq(s.friendships.userB, y)));
+  return rows.length > 0;
 }
 
-export function findUserByFriendCode(code: string): Promise<User | null> {
+export async function findUserByFriendCode(code: string): Promise<User | null> {
   // Exact match: friend codes are case-sensitive random tokens.
-  return read((d) => d.users.find((u) => u.friendCode === code) ?? null);
+  const [row] = await db
+    .select()
+    .from(s.user)
+    .where(eq(s.user.friendCode, code));
+  return row ? toUser(row) : null;
 }
 
-export function findPayment(paymentId: string): Promise<Payment | null> {
-  return read((d) => d.payments.find((p) => p.id === paymentId) ?? null);
+async function befriendAll(ex: Executor, userIds: string[]) {
+  const pairs: { userA: string; userB: string }[] = [];
+  for (const a of userIds) {
+    for (const b of userIds) {
+      if (a < b) pairs.push({ userA: a, userB: b });
+    }
+  }
+  if (pairs.length > 0) {
+    await ex.insert(s.friendships).values(pairs).onConflictDoNothing();
+  }
 }
+
+/** Makes two people friends of each other. Doing it twice changes nothing. */
+export async function befriend(a: string, b: string) {
+  if (a === b) return;
+  await befriendAll(db, [a, b]);
+}
+
+/** A new friend link for the person; the old one stops working. */
+export async function regenerateFriendCode(userId: string): Promise<string> {
+  const code = newFriendCode();
+  await db
+    .update(s.user)
+    .set({ friendCode: code })
+    .where(eq(s.user.id, userId));
+  return code;
+}
+
+// ---------- Feed ----------
 
 export type FeedEntry = ActivityEntry & {
   groupName: string;
@@ -159,70 +266,69 @@ export type FeedEntry = ActivityEntry & {
   group: Group | null;
 };
 
+/** How much of the feed one screen shows; nothing is ever deleted. */
+const FEED_LIMIT = 500;
+
 /**
  * The user's feed across all groups: every group they belong to (archived
  * ones included) and every deleted group they belonged to when it was deleted.
  */
-export function userFeed(userId: string): Promise<FeedEntry[]> {
-  return read((d) => {
-    const live = new Map(
-      d.groups
-        .filter((g) => g.members.some((m) => m.userId === userId))
-        .map((g) => [g.id, g]),
-    );
-    const deleted = new Map(
-      d.deletedGroups
-        .filter((g) => g.memberIds.includes(userId))
-        .map((g) => [g.id, g]),
-    );
-    return d.activity
-      .filter((a) => live.has(a.groupId) || deleted.has(a.groupId))
-      .sort((a, b) => b.at.localeCompare(a.at))
-      .map((a) => {
-        const group = live.get(a.groupId) ?? null;
-        return {
-          ...a,
-          group,
-          groupName: group?.name ?? deleted.get(a.groupId)?.name ?? "",
-        };
-      });
+export async function userFeed(userId: string): Promise<FeedEntry[]> {
+  const [live, deleted] = await Promise.all([
+    groupsOfUser(userId),
+    db
+      .select()
+      .from(s.deletedGroups)
+      .where(arrayContains(s.deletedGroups.memberIds, [userId])),
+  ]);
+  const liveById = new Map(live.map((g) => [g.id, g]));
+  const deletedById = new Map(deleted.map((g) => [g.id, g]));
+  const ids = [...liveById.keys(), ...deletedById.keys()];
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(s.activity)
+    .where(inArray(s.activity.groupId, ids))
+    .orderBy(desc(s.activity.at))
+    .limit(FEED_LIMIT);
+  return rows.map((a) => {
+    const group = liveById.get(a.groupId) ?? null;
+    return {
+      ...a,
+      at: iso(a.at),
+      group,
+      groupName: group?.name ?? deletedById.get(a.groupId)?.name ?? "",
+    };
   });
 }
 
 // ---------- Writes ----------
-
-function groupOrThrow(groupId: string): Group {
-  const g = db().groups.find((x) => x.id === groupId);
-  if (!g) throw new Error("Group not found");
-  return g;
-}
 
 export async function createGroup(input: {
   name: string;
   avatar: string;
   createdBy: string;
 }): Promise<Group> {
-  await connection();
-  const group: Group = {
-    id: newId("g"),
-    name: input.name,
-    createdBy: input.createdBy,
-    createdAt: now(),
-    avatar: input.avatar,
-    simplifyDebts: true,
-    archivedAt: null,
-    members: [
-      {
-        userId: input.createdBy,
-        role: "participant",
-        shares: 1,
-        joinedAt: now(),
-      },
-    ],
-  };
-  db().groups.push(group);
-  log(group.id, input.createdBy, { type: "group-created" });
-  return structuredClone(group);
+  const id = newId("g");
+  await db.transaction(async (tx) => {
+    await tx.insert(s.groups).values({
+      id,
+      name: input.name,
+      avatar: input.avatar,
+      createdBy: input.createdBy,
+    });
+    await tx.insert(s.groupMembers).values({
+      groupId: id,
+      userId: input.createdBy,
+      role: "participant",
+      shares: 1,
+      position: 0,
+    });
+    await log(tx, id, input.createdBy, { type: "group-created" });
+  });
+  const group = await findGroup(id);
+  if (!group) throw new Error("Group not found after creating it");
+  return group;
 }
 
 /**
@@ -236,18 +342,28 @@ export async function addMembers(
   actorId: string,
   userIds: string[],
 ) {
-  await connection();
-  const g = groupOrThrow(groupId);
-  for (const userId of userIds) {
-    if (g.members.some((m) => m.userId === userId)) continue;
-    g.members.push({ userId, role: "viewer", shares: 1, joinedAt: now() });
-    log(groupId, actorId, { type: "member-added", userId });
-  }
-  for (const m of g.members) {
-    for (const n of g.members) {
-      if (m.userId < n.userId) befriendNow(m.userId, n.userId);
+  await db.transaction(async (tx) => {
+    const current = await tx
+      .select()
+      .from(s.groupMembers)
+      .where(eq(s.groupMembers.groupId, groupId))
+      .orderBy(asc(s.groupMembers.position));
+    let position = (current.at(-1)?.position ?? -1) + 1;
+    const known = new Set(current.map((m) => m.userId));
+    for (const userId of userIds) {
+      if (known.has(userId)) continue;
+      known.add(userId);
+      await tx.insert(s.groupMembers).values({
+        groupId,
+        userId,
+        role: "viewer",
+        shares: 1,
+        position: position++,
+      });
+      await log(tx, groupId, actorId, { type: "member-added", userId });
     }
-  }
+    await befriendAll(tx, [...known]);
+  });
 }
 
 export async function saveSplit(
@@ -256,28 +372,52 @@ export async function saveSplit(
   members: Pick<Member, "userId" | "role" | "shares">[],
   simplifyDebts: boolean,
 ) {
-  await connection();
-  const g = groupOrThrow(groupId);
-  const next = new Map(members.map((m) => [m.userId, m]));
+  await db.transaction(async (tx) => {
+    const [group] = await tx
+      .select()
+      .from(s.groups)
+      .where(eq(s.groups.id, groupId));
+    if (!group) throw new Error("Group not found");
+    const current = await tx
+      .select()
+      .from(s.groupMembers)
+      .where(eq(s.groupMembers.groupId, groupId));
+    const next = new Map(members.map((m) => [m.userId, m]));
 
-  const splitChanged = g.members.some((m) => {
-    const n = next.get(m.userId);
-    return (
-      n &&
-      (n.role !== m.role || (n.role === "participant" && n.shares !== m.shares))
-    );
+    let splitChanged = false;
+    for (const m of current) {
+      const n = next.get(m.userId);
+      if (!n) continue;
+      const changed =
+        n.role !== m.role ||
+        (n.role === "participant" && n.shares !== m.shares);
+      if (n.role !== m.role || n.shares !== m.shares) {
+        await tx
+          .update(s.groupMembers)
+          .set({ role: n.role, shares: n.shares })
+          .where(
+            and(
+              eq(s.groupMembers.groupId, groupId),
+              eq(s.groupMembers.userId, m.userId),
+            ),
+          );
+      }
+      splitChanged ||= changed;
+    }
+    if (splitChanged)
+      await log(tx, groupId, actorId, { type: "split-changed" });
+
+    if (group.simplifyDebts !== simplifyDebts) {
+      await tx
+        .update(s.groups)
+        .set({ simplifyDebts })
+        .where(eq(s.groups.id, groupId));
+      await log(tx, groupId, actorId, {
+        type: "simplify-changed",
+        enabled: simplifyDebts,
+      });
+    }
   });
-
-  g.members = g.members.map((m) => {
-    const n = next.get(m.userId);
-    return n ? { ...m, role: n.role, shares: n.shares } : m;
-  });
-  if (splitChanged) log(groupId, actorId, { type: "split-changed" });
-
-  if (g.simplifyDebts !== simplifyDebts) {
-    g.simplifyDebts = simplifyDebts;
-    log(groupId, actorId, { type: "simplify-changed", enabled: simplifyDebts });
-  }
 }
 
 type ExpenseInput = Pick<
@@ -290,19 +430,15 @@ export async function addExpense(
   actorId: string,
   input: ExpenseInput,
 ) {
-  await connection();
-  groupOrThrow(groupId);
-  db().expenses.push({
-    id: newId("e"),
-    groupId,
-    ...input,
-    createdBy: actorId,
-    createdAt: now(),
-  });
-  log(groupId, actorId, {
-    type: "expense-added",
-    description: input.description,
-    amountCents: input.amountCents,
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(s.expenses)
+      .values({ id: newId("e"), groupId, ...input, createdBy: actorId });
+    await log(tx, groupId, actorId, {
+      type: "expense-added",
+      description: input.description,
+      amountCents: input.amountCents,
+    });
   });
 }
 
@@ -315,16 +451,18 @@ export async function editExpense(
   actorId: string,
   input: ExpenseInput,
 ) {
-  await connection();
-  const e = db().expenses.find(
-    (x) => x.id === expenseId && x.groupId === groupId,
-  );
-  if (!e) throw new Error("Expense not found");
-  Object.assign(e, input);
-  log(e.groupId, actorId, {
-    type: "expense-edited",
-    description: e.description,
-    amountCents: e.amountCents,
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(s.expenses)
+      .set(input)
+      .where(and(eq(s.expenses.id, expenseId), eq(s.expenses.groupId, groupId)))
+      .returning({ id: s.expenses.id });
+    if (updated.length === 0) throw new Error("Expense not found");
+    await log(tx, groupId, actorId, {
+      type: "expense-edited",
+      description: input.description,
+      amountCents: input.amountCents,
+    });
   });
 }
 
@@ -333,48 +471,50 @@ export async function deleteExpense(
   expenseId: string,
   actorId: string,
 ) {
-  await connection();
-  const d = db();
-  const e = d.expenses.find((x) => x.id === expenseId && x.groupId === groupId);
-  if (!e) throw new Error("Expense not found");
-  d.expenses = d.expenses.filter((x) => x !== e);
-  log(e.groupId, actorId, {
-    type: "expense-deleted",
-    description: e.description,
-    amountCents: e.amountCents,
+  await db.transaction(async (tx) => {
+    const [deleted] = await tx
+      .delete(s.expenses)
+      .where(and(eq(s.expenses.id, expenseId), eq(s.expenses.groupId, groupId)))
+      .returning();
+    if (!deleted) throw new Error("Expense not found");
+    await log(tx, groupId, actorId, {
+      type: "expense-deleted",
+      description: deleted.description,
+      amountCents: deleted.amountCents,
+    });
   });
 }
+
+type PaymentInput = Pick<Payment, "paidBy" | "paidTo" | "amountCents">;
 
 export async function recordPayment(
   groupId: string,
   actorId: string,
-  input: Pick<Payment, "paidBy" | "paidTo" | "amountCents">,
+  input: PaymentInput,
 ) {
-  await connection();
-  groupOrThrow(groupId);
-  db().payments.push({
-    id: newId("p"),
-    groupId,
-    ...input,
-    recordedBy: actorId,
-    createdAt: now(),
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(s.payments)
+      .values({ id: newId("p"), groupId, ...input, recordedBy: actorId });
+    await log(tx, groupId, actorId, { type: "payment-recorded", ...input });
   });
-  log(groupId, actorId, { type: "payment-recorded", ...input });
 }
 
 export async function editPayment(
   groupId: string,
   paymentId: string,
   actorId: string,
-  input: Pick<Payment, "paidBy" | "paidTo" | "amountCents">,
+  input: PaymentInput,
 ) {
-  await connection();
-  const p = db().payments.find(
-    (x) => x.id === paymentId && x.groupId === groupId,
-  );
-  if (!p) throw new Error("Payment not found");
-  Object.assign(p, input);
-  log(groupId, actorId, { type: "payment-edited", ...input });
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(s.payments)
+      .set(input)
+      .where(and(eq(s.payments.id, paymentId), eq(s.payments.groupId, groupId)))
+      .returning({ id: s.payments.id });
+    if (updated.length === 0) throw new Error("Payment not found");
+    await log(tx, groupId, actorId, { type: "payment-edited", ...input });
+  });
 }
 
 export async function deletePayment(
@@ -382,16 +522,18 @@ export async function deletePayment(
   paymentId: string,
   actorId: string,
 ) {
-  await connection();
-  const d = db();
-  const p = d.payments.find((x) => x.id === paymentId && x.groupId === groupId);
-  if (!p) throw new Error("Payment not found");
-  d.payments = d.payments.filter((x) => x !== p);
-  log(p.groupId, actorId, {
-    type: "payment-deleted",
-    paidBy: p.paidBy,
-    paidTo: p.paidTo,
-    amountCents: p.amountCents,
+  await db.transaction(async (tx) => {
+    const [deleted] = await tx
+      .delete(s.payments)
+      .where(and(eq(s.payments.id, paymentId), eq(s.payments.groupId, groupId)))
+      .returning();
+    if (!deleted) throw new Error("Payment not found");
+    await log(tx, groupId, actorId, {
+      type: "payment-deleted",
+      paidBy: deleted.paidBy,
+      paidTo: deleted.paidTo,
+      amountCents: deleted.amountCents,
+    });
   });
 }
 
@@ -404,12 +546,23 @@ export async function setArchived(
   actorId: string,
   archived: boolean,
 ) {
-  await connection();
-  const g = groupOrThrow(groupId);
-  if (Boolean(g.archivedAt) === archived) return;
-  g.archivedAt = archived ? now() : null;
-  log(groupId, actorId, {
-    type: archived ? "group-archived" : "group-unarchived",
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(s.groups)
+      .set({ archivedAt: archived ? new Date() : null })
+      .where(
+        and(
+          eq(s.groups.id, groupId),
+          archived
+            ? sql`${s.groups.archivedAt} is null`
+            : sql`${s.groups.archivedAt} is not null`,
+        ),
+      )
+      .returning({ id: s.groups.id });
+    if (updated.length === 0) return;
+    await log(tx, groupId, actorId, {
+      type: archived ? "group-archived" : "group-unarchived",
+    });
   });
 }
 
@@ -418,74 +571,116 @@ export async function setArchived(
  * group has no expenses and no payments; this refuses otherwise.
  */
 export async function deleteGroup(groupId: string, actorId: string) {
-  await connection();
-  const d = db();
-  const group = groupOrThrow(groupId);
-  if (
-    d.expenses.some((e) => e.groupId === groupId) ||
-    d.payments.some((p) => p.groupId === groupId)
-  ) {
-    throw new Error("Group still has expenses or payments");
-  }
-  // The group goes away; its activity stays, readable by its last members.
-  d.deletedGroups.push({
-    id: group.id,
-    name: group.name,
-    memberIds: group.members.map((m) => m.userId),
-    deletedAt: now(),
+  await db.transaction(async (tx) => {
+    const [group] = await tx
+      .select()
+      .from(s.groups)
+      .where(eq(s.groups.id, groupId));
+    if (!group) throw new Error("Group not found");
+    const [anyExpense] = await tx
+      .select({ id: s.expenses.id })
+      .from(s.expenses)
+      .where(eq(s.expenses.groupId, groupId))
+      .limit(1);
+    const [anyPayment] = await tx
+      .select({ id: s.payments.id })
+      .from(s.payments)
+      .where(eq(s.payments.groupId, groupId))
+      .limit(1);
+    if (anyExpense || anyPayment) {
+      throw new Error("Group still has expenses or payments");
+    }
+    const members = await tx
+      .select({ userId: s.groupMembers.userId })
+      .from(s.groupMembers)
+      .where(eq(s.groupMembers.groupId, groupId));
+    // The group goes away; its activity stays, readable by its last members.
+    await tx.insert(s.deletedGroups).values({
+      id: group.id,
+      name: group.name,
+      memberIds: members.map((m) => m.userId),
+    });
+    await tx.delete(s.groups).where(eq(s.groups.id, groupId));
+    await log(tx, groupId, actorId, { type: "group-deleted" });
   });
-  d.groups = d.groups.filter((g) => g.id !== groupId);
-  log(groupId, actorId, { type: "group-deleted" });
-}
-
-/** Who the person already reminded today in the group. */
-export function remindedToday(
-  groupId: string,
-  fromId: string,
-  today: string,
-): Promise<string[]> {
-  return read((d) =>
-    d.reminders
-      .filter(
-        (r) => r.groupId === groupId && r.fromId === fromId && r.date === today,
-      )
-      .map((r) => r.toId),
-  );
-}
-
-export async function recordReminder(reminder: DebtReminder) {
-  await connection();
-  db().reminders.push(reminder);
-}
-
-function befriendNow(a: string, b: string) {
-  const d = db();
-  if (a === b || d.friendships.some((f) => sameFriendship(f, a, b))) return;
-  d.friendships.push({ userIds: friendPair(a, b), createdAt: now() });
-}
-
-/** Makes two people friends of each other. Doing it twice changes nothing. */
-export async function befriend(a: string, b: string) {
-  await connection();
-  befriendNow(a, b);
-}
-
-/** A new friend link for the person; the old one stops working. */
-export async function regenerateFriendCode(userId: string): Promise<string> {
-  await connection();
-  const u = db().users.find((x) => x.id === userId);
-  if (!u) throw new Error("User not found");
-  // 128 bits of randomness, so friend links cannot be guessed.
-  u.friendCode = randomBytes(16).toString("base64url");
-  return u.friendCode;
 }
 
 export async function updateProfile(
   userId: string,
   input: Partial<Pick<User, "name" | "pixKey" | "avatar">>,
 ) {
-  await connection();
-  const u = db().users.find((x) => x.id === userId);
-  if (!u) throw new Error("User not found");
-  Object.assign(u, input);
+  await db.update(s.user).set(input).where(eq(s.user.id, userId));
+}
+
+// ---------- Notices ----------
+
+/** Who the person already reminded on this day in the group. */
+export async function remindedToday(
+  groupId: string,
+  fromId: string,
+  today: string,
+): Promise<string[]> {
+  const rows = await db
+    .select({ toId: s.debtReminders.toId })
+    .from(s.debtReminders)
+    .where(
+      and(
+        eq(s.debtReminders.groupId, groupId),
+        eq(s.debtReminders.fromId, fromId),
+        eq(s.debtReminders.date, today),
+      ),
+    );
+  return rows.map((r) => r.toId);
+}
+
+/** Records a reminder. False when one was already sent that day. */
+export async function recordReminder(reminder: DebtReminder): Promise<boolean> {
+  const inserted = await db
+    .insert(s.debtReminders)
+    .values(reminder)
+    .onConflictDoNothing()
+    .returning({ toId: s.debtReminders.toId });
+  return inserted.length > 0;
+}
+
+export type PushKeys = { endpoint: string; p256dh: string; auth: string };
+
+/** Saves this device for the person; a device moves to whoever subscribes last. */
+export async function savePushSubscription(userId: string, keys: PushKeys) {
+  await db
+    .insert(s.pushSubscriptions)
+    .values({ id: newId("ps"), userId, ...keys })
+    .onConflictDoUpdate({
+      target: s.pushSubscriptions.endpoint,
+      set: { userId, p256dh: keys.p256dh, auth: keys.auth },
+    });
+}
+
+export async function deletePushSubscription(userId: string, endpoint: string) {
+  await db
+    .delete(s.pushSubscriptions)
+    .where(
+      and(
+        eq(s.pushSubscriptions.userId, userId),
+        eq(s.pushSubscriptions.endpoint, endpoint),
+      ),
+    );
+}
+
+/** Forgets a device the push service says no longer exists. */
+export async function forgetPushEndpoint(endpoint: string) {
+  await db
+    .delete(s.pushSubscriptions)
+    .where(eq(s.pushSubscriptions.endpoint, endpoint));
+}
+
+export async function pushSubscriptionsOf(userId: string): Promise<PushKeys[]> {
+  return db
+    .select({
+      endpoint: s.pushSubscriptions.endpoint,
+      p256dh: s.pushSubscriptions.p256dh,
+      auth: s.pushSubscriptions.auth,
+    })
+    .from(s.pushSubscriptions)
+    .where(eq(s.pushSubscriptions.userId, userId));
 }

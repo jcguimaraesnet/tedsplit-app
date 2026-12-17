@@ -14,10 +14,15 @@ export const metadata = { title: "Feed" };
  */
 export default async function Feed() {
   const me = await repo.currentUser();
-  const [entries, users] = await Promise.all([
-    repo.userFeed(me.id),
-    repo.usersById(),
-  ]);
+  const entries = await repo.userFeed(me.id);
+  // Everyone the feed mentions: who acted, and who an event is about.
+  const users = await repo.usersById(
+    entries.flatMap((e) => [
+      e.actorId,
+      ...("userId" in e.event ? [e.event.userId] : []),
+      ...("paidBy" in e.event ? [e.event.paidBy, e.event.paidTo] : []),
+    ]),
+  );
   const nameOf = (id: string) => users[id]?.name ?? "Pessoa removida";
 
   return (

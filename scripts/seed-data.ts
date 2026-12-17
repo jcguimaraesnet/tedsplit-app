@@ -1,10 +1,26 @@
-import { friendshipsFromGroups } from "@/lib/domain/friends";
-import type { Database } from "./repository";
+import type {
+  ActivityEntry,
+  DeletedGroup,
+  Expense,
+  Group,
+  Payment,
+  User,
+} from "@/lib/domain/types";
 
-// Prototype seed. Names, e-mails and Pix keys are made up.
+// Example data for development and tests (pnpm db:seed). Names, e-mails and
+// Pix keys are made up.
 
-export function createSeedData(): Database {
-  const data: Omit<Database, "friendships" | "reminders"> = {
+export type SeedData = {
+  users: User[];
+  groups: Group[];
+  expenses: Expense[];
+  payments: Payment[];
+  deletedGroups: DeletedGroup[];
+  activity: ActivityEntry[];
+};
+
+export function createSeedData(): SeedData {
+  const data: SeedData = {
     users: [
       {
         id: "u-ana",
@@ -549,10 +565,5 @@ export function createSeedData(): Database {
       },
     ],
   };
-  // Everyone who shares a group is friends, as in the app.
-  return {
-    ...data,
-    friendships: friendshipsFromGroups(data.groups),
-    reminders: [],
-  };
+  return data;
 }

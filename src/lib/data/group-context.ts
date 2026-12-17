@@ -12,14 +12,14 @@ import { colorInGroup } from "@/lib/format";
  * Anyone who is not a member of the group gets a 404.
  */
 export const loadGroup = cache(async (groupId: string) => {
-  const [group, me, users] = await Promise.all([
+  const [group, me] = await Promise.all([
     repo.findGroup(groupId),
     repo.currentUser(),
-    repo.usersById(),
   ]);
   if (!group) notFound();
   const myMembership = group.members.find((m) => m.userId === me.id);
   if (!myMembership) notFound();
+  const users = await repo.usersById(group.members.map((m) => m.userId));
 
   const [expenses, payments] = await Promise.all([
     repo.groupExpenses(groupId),

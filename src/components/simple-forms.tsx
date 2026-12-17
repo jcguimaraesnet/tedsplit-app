@@ -7,11 +7,12 @@ import { toast } from "sonner";
 import {
   completeSignUp,
   createGroup,
+  requestPasswordReset,
+  resetPassword,
   saveProfile,
   signIn,
   signInWithGoogle,
   signUp,
-  signUpWithGoogle,
 } from "@/app/actions";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { a11yProps, Field } from "@/components/fields";
@@ -74,6 +75,7 @@ export function NewGroupForm({ friends }: { friends: FriendOption[] }) {
 
 export function ProfileForm({
   initial,
+  vapidKey,
 }: {
   initial: {
     name: string;
@@ -81,6 +83,8 @@ export function ProfileForm({
     pixKey: string;
     avatar: string | null;
   };
+  /** VAPID public key for this device's notices, or null when they are off. */
+  vapidKey: string | null;
 }) {
   const router = useRouter();
   const { state, onSubmit, pending, errors } = useFormAction(saveProfile);
@@ -134,7 +138,7 @@ export function ProfileForm({
           />
         </Field>
         <div className="border-t border-rule pt-5">
-          <NotificationsSwitch />
+          <NotificationsSwitch vapidKey={vapidKey} />
         </div>
       </div>
       <ActionBar>
@@ -199,12 +203,37 @@ function OrWithEmail() {
   );
 }
 
-export function SignInForm() {
-  const { onSubmit, pending, errors } = useFormAction(signIn);
+function FormMessage({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="font-bold text-correction">
+      {message}
+    </p>
+  );
+}
+
+export function SignInForm({
+  googleEnabled,
+  notice,
+}: {
+  googleEnabled: boolean;
+  /** A message from the step before, like a failed Google sign-in. */
+  notice?: string;
+}) {
+  const { state, onSubmit, pending, errors } = useFormAction(signIn);
   return (
     <div className="flex flex-col gap-6">
-      <GoogleButton label="Entrar com Google" action={signInWithGoogle} />
-      <OrWithEmail />
+      {notice && (
+        <p className="rounded-xl bg-secondary px-4 py-3 text-graphite">
+          {notice}
+        </p>
+      )}
+      {googleEnabled && (
+        <>
+          <GoogleButton label="Entrar com Google" action={signInWithGoogle} />
+          <OrWithEmail />
+        </>
+      )}
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         <Field id="email" label="E-mail" error={errors.email}>
           <Input
@@ -223,9 +252,16 @@ export function SignInForm() {
             autoComplete="current-password"
           />
         </Field>
+        <FormMessage message={state.message} />
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? "Entrando…" : "Entrar"}
         </Button>
+        <Link
+          href="/forgot-password"
+          className="self-center text-sm font-bold text-ink underline underline-offset-4"
+        >
+          Esqueci a senha
+        </Link>
       </form>
       <p className="text-center text-graphite">
         Ainda não tem conta?{" "}
@@ -242,11 +278,13 @@ export function SignInForm() {
 
 export function SignUpForm({
   friend,
+  googleEnabled,
 }: {
   /** Set when the person came from someone's friend link. */
   friend?: { code: string; name: string };
+  googleEnabled: boolean;
 }) {
-  const { onSubmit, pending, errors } = useFormAction(signUp);
+  const { state, onSubmit, pending, errors } = useFormAction(signUp);
   return (
     <div className="flex flex-col gap-6">
       {friend && (
@@ -255,12 +293,16 @@ export function SignUpForm({
           criar a conta, vocês já ficam amigos no Ted Split.
         </p>
       )}
-      <GoogleButton
-        label="Continuar com Google"
-        action={signUpWithGoogle}
-        friend={friend?.code}
-      />
-      <OrWithEmail />
+      {googleEnabled && (
+        <>
+          <GoogleButton
+            label="Continuar com Google"
+            action={signInWithGoogle}
+            friend={friend?.code}
+          />
+          <OrWithEmail />
+        </>
+      )}
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         {friend && <input type="hidden" name="friend" value={friend.code} />}
         <Field id="name" label="Nome" error={errors.name}>
@@ -305,6 +347,7 @@ export function SignUpForm({
             autoComplete="off"
           />
         </Field>
+        <FormMessage message={state.message} />
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? "Criando conta…" : "Criar conta"}
         </Button>
@@ -356,6 +399,90 @@ export function WelcomeForm({
           {pending ? "Salvando…" : "Começar"}
         </Button>
       </ActionBar>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const { state, onSubmit, pending, errors } =
+    useFormAction(requestPasswordReset);
+  if (state.ok) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="rounded-xl bg-secondary px-4 py-3 text-graphite">
+          {state.message}
+        </p>
+        <Link
+          href="/sign-in"
+          className="self-center font-bold text-ink underline underline-offset-4"
+        >
+          Voltar para Entrar
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+      <p className="text-graphite">
+        Digite o e-mail da sua conta. Mandamos um link para você criar uma senha
+        nova.
+      </p>
+      <Field id="email" label="E-mail" error={errors.email}>
+        <Input
+          {...a11yProps("email", errors.email)}
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoFocus
+        />
+      </Field>
+      <FormMessage message={state.message} />
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Enviando…" : "Mandar o link"}
+      </Button>
+      <Link
+        href="/sign-in"
+        className="self-center text-sm font-bold text-ink underline underline-offset-4"
+      >
+        Voltar para Entrar
+      </Link>
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ token }: { token: string }) {
+  const router = useRouter();
+  const { state, onSubmit, pending, errors } = useFormAction(resetPassword);
+  useEffect(() => {
+    if (state.ok) {
+      toast.success("Senha trocada", {
+        description: "Entre com a senha nova.",
+      });
+      router.replace("/sign-in");
+    }
+  }, [state, router]);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <Field
+        id="password"
+        label="Senha nova"
+        error={errors.password}
+        hint="Pelo menos 8 caracteres."
+      >
+        <Input
+          {...a11yProps("password", errors.password, true)}
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          autoFocus
+        />
+      </Field>
+      <FormMessage message={state.message} />
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Salvando…" : "Salvar senha nova"}
+      </Button>
     </form>
   );
 }

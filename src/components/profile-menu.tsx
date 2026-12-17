@@ -2,6 +2,7 @@
 
 import { LogOut, ScrollText, UserRound, Users } from "lucide-react";
 import Link from "next/link";
+import { signOut } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import {
   DropdownMenu,
@@ -56,13 +57,11 @@ export function ProfileMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          asChild
           className="min-h-11 text-base text-correction focus:text-correction"
+          onSelect={() => signOut()}
         >
-          <Link href="/sign-in">
-            <LogOut className="text-correction" />
-            Sair
-          </Link>
+          <LogOut className="text-correction" />
+          Sair
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

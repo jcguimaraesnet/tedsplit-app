@@ -3,60 +3,100 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { deletePushSubscription, savePushSubscription } from "@/app/actions";
 import { ActionBar } from "@/components/layout-parts";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 
 // Notices are per device: the person allows them in each browser they use.
-// Prototype: "on" is kept in this browser only and nothing is sent. With Web
-// Push, turning on also subscribes this device (service worker + VAPID keys)
-// and stores the subscription on the server; turning off unsubscribes it.
+// Turning on subscribes this device through the service worker (public/sw.js)
+// and saves the subscription on the server; turning off removes both.
 
 type Support = "checking" | "supported" | "install-first" | "unsupported";
 
-const STORAGE_KEY = "tedsplit:notifications";
-
-function detectSupport(): Exclude<Support, "checking"> {
-  if ("Notification" in window) return "supported";
+function detectSupport(vapidKey: string | null): Exclude<Support, "checking"> {
+  if (
+    vapidKey &&
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window
+  ) {
+    return "supported";
+  }
   // On iPhone and iPad, web notices exist only for apps on the home screen.
   const apple =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
-  return apple ? "install-first" : "unsupported";
+  return apple && vapidKey ? "install-first" : "unsupported";
 }
 
-function useNotifications() {
+/** The VAPID public key, from base64url to the bytes the browser wants. */
+function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function registration() {
+  return navigator.serviceWorker.register("/sw.js", { scope: "/" });
+}
+
+function useNotifications(vapidKey: string | null) {
   const [support, setSupport] = useState<Support>("checking");
   const [permission, setPermission] =
     useState<NotificationPermission>("default");
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    const s = detectSupport();
+    const s = detectSupport(vapidKey);
     setSupport(s);
-    if (s === "supported") {
-      setPermission(Notification.permission);
-      setOn(
-        Notification.permission === "granted" &&
-          localStorage.getItem(STORAGE_KEY) === "on",
-      );
-    }
-  }, []);
+    if (s !== "supported") return;
+    setPermission(Notification.permission);
+    registration()
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) =>
+        setOn(Boolean(sub) && Notification.permission === "granted"),
+      )
+      .catch(() => setOn(false));
+  }, [vapidKey]);
 
   // The browser shows its own prompt, and only in answer to a tap.
   async function enable(): Promise<NotificationPermission> {
     const result = await Notification.requestPermission();
     setPermission(result);
-    if (result === "granted") {
-      localStorage.setItem(STORAGE_KEY, "on");
+    if (result !== "granted" || !vapidKey) return result;
+    try {
+      const reg = await registration();
+      await navigator.serviceWorker.ready;
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: keyBytes(vapidKey),
+        }));
+      const saved = await savePushSubscription(sub.toJSON());
+      if (!saved.ok) throw new Error(saved.message);
       setOn(true);
+      return result;
+    } catch {
+      toast.error("Não deu para ativar os avisos neste aparelho.");
+      return "default";
     }
-    return result;
   }
 
-  function disable() {
-    localStorage.removeItem(STORAGE_KEY);
-    setOn(false);
+  async function disable() {
+    try {
+      const reg = await registration();
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await deletePushSubscription(sub.endpoint);
+        await sub.unsubscribe();
+      }
+    } finally {
+      setOn(false);
+    }
   }
 
   return { support, permission, on, enable, disable };
@@ -79,9 +119,9 @@ function InstallSteps() {
 }
 
 /** The step right after signing up: allow notices on this device, or skip. */
-export function NotificationsPrompt() {
+export function NotificationsPrompt({ vapidKey }: { vapidKey: string | null }) {
   const router = useRouter();
-  const n = useNotifications();
+  const n = useNotifications(vapidKey);
   const [pending, setPending] = useState(false);
   const finish = () => router.replace("/");
 
@@ -147,8 +187,8 @@ export function NotificationsPrompt() {
 }
 
 /** Turns notices on or off on this device, from the account screen. */
-export function NotificationsSwitch() {
-  const n = useNotifications();
+export function NotificationsSwitch({ vapidKey }: { vapidKey: string | null }) {
+  const n = useNotifications(vapidKey);
   const blocked = n.support === "supported" && n.permission === "denied";
   const hint =
     n.support === "install-first"
@@ -161,7 +201,7 @@ export function NotificationsSwitch() {
 
   async function toggle(next: boolean) {
     if (!next) {
-      n.disable();
+      await n.disable();
       toast.success("Avisos desativados");
       return;
     }

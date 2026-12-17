@@ -1,0 +1,27 @@
+# Local Postgres for `pnpm dev`, with the same image and settings as the
+# server (see compose.yaml). Published only on 127.0.0.1:5433.
+name: tedsplit-dev
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    command: >-
+      postgres -c shared_buffers=64MB -c max_connections=20
+      -c work_mem=2MB -c maintenance_work_mem=16MB
+    environment:
+      POSTGRES_DB: tedsplit
+      POSTGRES_USER: tedsplit
+      POSTGRES_PASSWORD: tedsplit-dev
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tedsplit -d tedsplit"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
