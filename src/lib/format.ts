@@ -81,3 +81,14 @@ export function plural(
 ): string {
   return `${n} ${n === 1 ? singular : pluralForm}`;
 }
+
+/**
+ * A group's state in one line, on the home screen and on the group's
+ * summary: "2 pessoas devendo.", "Tudo acertado." or, before any expense or
+ * payment (null), "Nenhuma despesa ainda."
+ */
+export function debtorsLine(debtors: number | null): string {
+  if (debtors === null) return "Nenhuma despesa ainda.";
+  if (debtors === 0) return "Tudo acertado.";
+  return `${plural(debtors, "pessoa", "pessoas")} devendo.`;
+}

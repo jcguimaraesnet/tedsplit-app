@@ -26,7 +26,8 @@ test("cria um grupo já com um amigo", async ({ page }) => {
   await page.locator("label", { hasText: "Pizza" }).click();
   await page.getByText("Carlos Mendes").click();
   await page.getByRole("button", { name: "Criar grupo" }).click();
+  // Carlos joins only following: the split bar has Ana alone.
   await expect(
-    page.getByText("1 cota · 1 no rateio · 1 acompanha"),
+    page.getByRole("img", { name: "Rateio: Ana Souza, 1 cota" }),
   ).toBeVisible();
 });

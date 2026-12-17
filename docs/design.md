@@ -80,6 +80,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 - Todo botão mostra a mãozinha do mouse. Os itens da barra de navegação reagem ao passar o mouse: o botão inteiro ganha fundo, num quadrado de cantos arredondados, e o texto fica azul-caneta. A pílula do ícone só marca a tela atual e, no hover, some no fundo do quadrado: um hover só (pedido do usuário, 2026-12-17).
 - As abas do grupo (Despesas, Pagamentos e Saldos) são um seletor em pílula: a aba aberta fica num botão branco.
 - Cada grupo da tela inicial mostra duas linhas discretas, no mesmo estilo (texto pequeno, lápis): "2 pessoas devendo" e, embaixo, a sua parte, como "Você deve R$ 500,00" ou "Você só acompanha". Sem destaque de cor nem marca-texto no cartão: o destaque fica para a aba Saldos (pedido do usuário, 2026-12-17).
+- No cartão de resumo do grupo, embaixo da régua, uma linha discreta diz quantas pessoas estão devendo, com o mesmo texto da tela inicial (`debtorsLine`, em `src/lib/format.ts`). Os avatares de quem só acompanha saíram dali (pedido do usuário, 2026-12-17). Antes do primeiro lançamento, a linha não aparece, porque a aba Despesas já diz "Nenhuma despesa ainda."
 - Alvos de toque com pelo menos 44 px de altura.
 
 ```
@@ -89,7 +90,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 │ │ Gastos até agora         │ │
 │ │ R$ 7.804,97              │ │
 │ │ [Ana][Carlos][Ri][Paulo] │ │  régua do rateio
-│ │ 8 cotas · 4 no rateio ·… │ │
+│ │ 2 pessoas devendo.       │ │
 │ ╰──────────────────────────╯ │
 │ (Despesas|Pagamentos|Saldos) │  abas em pílula
 │ ╭──────────────────────────╮ │

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArchivedBanner } from "@/components/archived-banner";
-import { Avatar } from "@/components/avatar";
 import { GroupAvatar } from "@/components/group-avatar";
 import { GroupTabs } from "@/components/group-tabs";
 import { TopBar } from "@/components/layout-parts";
@@ -8,17 +7,18 @@ import { SplitBar } from "@/components/split-bar";
 import { Button } from "@/components/ui/button";
 import { loadGroup } from "@/lib/data/group-context";
 import { formatBRL } from "@/lib/domain/money";
-import { formatDateTime, plural } from "@/lib/format";
+import { debtorsLine, formatDateTime } from "@/lib/format";
 
 export default async function GroupTabsLayout({
   children,
   params,
 }: LayoutProps<"/groups/[id]">) {
   const { id } = await params;
-  const { group, summary, segments, nameOf, colorOf, avatarOf } =
-    await loadGroup(id);
-  const viewers = group.members.filter((m) => m.role === "viewer");
-  const totalShares = segments.reduce((sum, s) => sum + s.shares, 0);
+  const { group, summary, segments, expenses, payments } = await loadGroup(id);
+  const debtors =
+    expenses.length + payments.length === 0
+      ? null
+      : summary.rows.filter((r) => r.balanceCents < 0).length;
 
   return (
     <div className="flex flex-1 flex-col bg-desk">
@@ -61,29 +61,11 @@ export default async function GroupTabsLayout({
           {formatBRL(summary.totalCents)}
         </p>
         <SplitBar segments={segments} className="mt-3.5" />
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-pencil">
-            {plural(totalShares, "cota", "cotas")}
-            {` · ${segments.length} no rateio`}
-            {viewers.length > 0 &&
-              ` · ${viewers.length} ${viewers.length === 1 ? "acompanha" : "acompanham"}`}
-          </p>
-          {viewers.length > 0 && (
-            <div className="flex shrink-0 -space-x-1.5">
-              {viewers.map((v) => (
-                <Avatar
-                  key={v.userId}
-                  name={nameOf(v.userId)}
-                  color={colorOf(v.userId)}
-                  emoji={avatarOf(v.userId)}
-                  viewer
-                  size="sm"
-                  className="ring-2 ring-paper"
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Before the first expense or payment the tab below already says
+            "Nenhuma despesa ainda.", so the card leaves the line out. */}
+        {debtors !== null && (
+          <p className="mt-3 text-sm text-pencil">{debtorsLine(debtors)}</p>
+        )}
       </section>
       <GroupTabs groupId={group.id} />
       {children}

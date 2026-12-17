@@ -10,7 +10,7 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
   await page.getByText("Carlos Mendes").click();
   await page.getByRole("button", { name: "Criar grupo" }).click();
   await expect(
-    page.getByText("1 cota · 1 no rateio · 1 acompanha"),
+    page.getByRole("img", { name: "Rateio: Ana Souza, 1 cota" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Rateio" }).click();
@@ -39,6 +39,9 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
 
   await page.getByRole("button", { name: "Salvar rateio" }).click();
   await expect(page.getByText("Rateio salvo")).toBeVisible();
-  // Nobody only follows anymore, so the header leaves that part out.
-  await expect(page.getByText("2 cotas · 2 no rateio")).toBeVisible();
+  await expect(
+    page.getByRole("img", {
+      name: "Rateio: Ana Souza, 1 cota; Carlos Mendes, 1 cota",
+    }),
+  ).toBeVisible();
 });

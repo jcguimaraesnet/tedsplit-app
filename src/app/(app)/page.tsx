@@ -9,7 +9,12 @@ import * as repo from "@/lib/data/repository";
 import { formatBRL } from "@/lib/domain/money";
 import { computeBalances } from "@/lib/domain/split";
 import type { Expense, Group, Payment } from "@/lib/domain/types";
-import { colorInGroup, firstName, PERSON_COLORS, plural } from "@/lib/format";
+import {
+  colorInGroup,
+  debtorsLine,
+  firstName,
+  PERSON_COLORS,
+} from "@/lib/format";
 
 /**
  * The card's main line: how many people owe, and what is yours to pay or to
@@ -110,11 +115,7 @@ export default async function Home() {
                           {g.name}
                         </p>
                         <p className="mt-0.5 text-sm text-pencil">
-                          {!status
-                            ? "Nenhuma despesa ainda."
-                            : status.debtors === 0
-                              ? "Tudo acertado."
-                              : `${plural(status.debtors, "pessoa", "pessoas")} devendo.`}
+                          {debtorsLine(status ? status.debtors : null)}
                         </p>
                         {part && <p className="text-sm text-pencil">{part}</p>}
                       </div>
