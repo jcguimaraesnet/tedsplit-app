@@ -185,7 +185,7 @@ export default async function Breakdown({
                 {transfers.map((t) => (
                   <Line
                     key={`${t.from}-${t.to}`}
-                    label={`${firstName(nameOf(t.from))} paga para ${firstName(nameOf(t.to))}`}
+                    label={`${firstName(nameOf(t.from))} deve a ${firstName(nameOf(t.to))}`}
                     value={formatBRL(t.amountCents)}
                   />
                 ))}

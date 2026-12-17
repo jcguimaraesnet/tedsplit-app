@@ -57,10 +57,10 @@ export default async function Balances({
           id="my-balance"
           className="text-[0.9375rem] font-bold text-graphite"
         >
-          {myBalance > 0 && "Seu saldo · você tem a receber"}
-          {myBalance < 0 && "Seu saldo · você deve"}
+          {myBalance > 0 && "Seu saldo: você tem a receber:"}
+          {myBalance < 0 && "Seu saldo: você deve:"}
           {myBalance === 0 &&
-            (iParticipate ? "Seu saldo" : "Você só acompanha este grupo")}
+            (iParticipate ? "Seu saldo:" : "Você só acompanha este grupo")}
         </h2>
         {myBalance !== 0 ? (
           <p
@@ -122,7 +122,7 @@ export default async function Balances({
                     />
                   </div>
                   <p className="min-w-0 flex-1 leading-snug text-graphite">
-                    {who(t.from, true)} paga para {who(t.to, false)}
+                    {who(t.from, true)} deve a {who(t.to, false)}
                   </p>
                   <p className="money text-[1.0625rem] font-extrabold text-ink">
                     {formatBRL(t.amountCents)}

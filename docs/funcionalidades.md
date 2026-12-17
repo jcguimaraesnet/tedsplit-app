@@ -11,7 +11,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - **Abertura:** quem não tem sessão cai primeiro na abertura, com o Ted, a régua de um rateio de exemplo, uma conversa de exemplo e três caminhos: "Entrar com Google", "Criar conta" e "Entrar com e-mail". Ela avisa que continuar é aceitar os termos de uso e a política de privacidade.
 - O cadastro sempre exige uma **chave Pix**, tanto de quem chega pelo link de amizade de alguém quanto de quem se cadastra sem link.
 - A chave Pix de uma pessoa só aparece para os membros dos grupos que ela tem em comum com eles. A própria pessoa pode trocar a chave quando quiser.
-- **Avatar:** no cadastro por e-mail e senha, e numa etapa logo depois do cadastro pelo Google (junto com a chave Pix), a pessoa pode escolher um avatar ou ficar com as iniciais. Dá para trocar depois em "Sua conta". As opções são temas genéricos, sem personagens licenciados (ver `docs/design.md`).
+- **Avatar:** no cadastro por e-mail e senha, e numa etapa logo depois do cadastro pelo Google (junto com a chave Pix), a pessoa pode escolher um avatar ou ficar com as iniciais. Dá para trocar depois em "Sua conta", onde o avatar é o primeiro campo e as opções abrem numa janela ("Trocar avatar"), para a tela ficar curta. As opções são temas genéricos, sem personagens licenciados (ver `docs/design.md`).
 - Só pt-BR.
 
 ### Amigos
@@ -68,6 +68,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 - O saldo é sempre **de um grupo**. Dentro do grupo, ele fica em Saldos, e o cartão de resumo, no alto, diz quantas pessoas estão devendo ("2 pessoas devendo." ou "Tudo acertado."). Na tela inicial, o cartão de cada grupo mostra, numa linha, quantas pessoas estão devendo ("2 pessoas devendo."; sem dívidas, "Tudo acertado."; sem despesas nem pagamentos, "Nenhuma despesa ainda.") e, na linha de baixo, a sua parte: "Você deve R$ 500,00.", "Você tem a receber R$ 500,00.", "Você está quite." ou "Você só acompanha." As duas linhas terminam com ponto final. Decidido pelo usuário em 2026-12-17.
 - A tela inicial **não soma os grupos** num total geral, para não confundir.
+- Em Saldos, o cartão do topo diz "Seu saldo: você tem a receber:" ou "Seu saldo: você deve:", com o valor embaixo. Em "Para acertar", cada transferência é escrita como dívida: "Carlos deve a você", "Você deve a Rita", "Paulo deve a Rita" (também em "Ver o cálculo"). Pedido do usuário em 2026-12-17.
 - O grupo mostra o total gasto e a parte de cada participante no rateio.
 - **Simplificar dívidas** é essencial e é uma chave do grupo, ligada por padrão. Qualquer membro pode mudá-la, como o rateio.
   - Ligada: aparecem direto as transferências simplificadas. A memória de cálculo fica num link de detalhamento, sem aparecer de cara.
@@ -115,6 +116,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - É alimentado por um histórico de eventos e também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas e pagamentos, muda o rateio e exclui ou arquiva o grupo.
 - Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
 - **Nenhum evento é apagado.** Excluir uma despesa ou um grupo não remove os eventos correspondentes. Os eventos de um grupo excluído continuam visíveis para quem era membro dele, marcados como "(excluído)".
+- **Filtros:** no alto do feed, um filtro de grupo (só os grupos ativos) e um de amigo. O de amigo mostra o que a pessoa fez e o que é sobre ela: um pagamento dela ou para ela, ou ela entrando num grupo. Os filtros ficam no endereço (`?group=…&person=…`), e, sem resultados, a tela oferece "Limpar filtros". Pedido do usuário em 2026-12-17.
 
 ### Plataforma
 

@@ -14,6 +14,7 @@ import {
   signInWithGoogle,
   signUp,
 } from "@/app/actions";
+import { AvatarField } from "@/components/avatar-field";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { a11yProps, Field } from "@/components/fields";
 import { FriendChecklist, type FriendOption } from "@/components/friend-forms";
@@ -104,6 +105,11 @@ export function ProfileForm({
         className="flex flex-col gap-6 px-4 pt-6"
         noValidate
       >
+        <AvatarField
+          initial={initial.avatar}
+          name={initial.name}
+          error={errors.avatar}
+        />
         <Field id="name" label="Nome" error={errors.name}>
           <Input
             {...a11yProps("name", errors.name)}
@@ -112,11 +118,6 @@ export function ProfileForm({
             autoComplete="name"
           />
         </Field>
-        <AvatarPicker
-          initial={initial.avatar}
-          name={initial.name}
-          error={errors.avatar}
-        />
         <Field
           id="email"
           label="E-mail"

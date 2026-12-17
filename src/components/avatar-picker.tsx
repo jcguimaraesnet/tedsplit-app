@@ -2,6 +2,14 @@ import { AVATARS } from "@/lib/avatars";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+/** The initials, then every avatar: what the pickers offer. */
+export function avatarOptions(name: string) {
+  return [
+    { id: "", label: "Iniciais", content: initials(name) || "AB" },
+    ...AVATARS.map((a) => ({ id: a.id, label: a.label, content: a.emoji })),
+  ];
+}
+
 /**
  * Radio grid to pick an avatar, or keep the initials. Posts `avatar` with the
  * avatar id, or an empty string for the initials.
@@ -16,10 +24,7 @@ export function AvatarPicker({
   name?: string;
   error?: string;
 }) {
-  const options = [
-    { id: "", label: "Iniciais", content: initials(name) || "AB" },
-    ...AVATARS.map((a) => ({ id: a.id, label: a.label, content: a.emoji })),
-  ];
+  const options = avatarOptions(name);
 
   return (
     <fieldset
