@@ -24,7 +24,7 @@ O Ted é o agente de IA que o grupo do usuário já conhece no WhatsApp, então 
 
 - Cabeça arredondada na cor da caneta azul, com antena, orelhas e olhos brancos com pupila.
 - A boca é a régua do rateio: três faixas nas cores das pessoas, de larguras diferentes. Assim o logo e o elemento memorável do app são a mesma ideia.
-- O componente fica em `src/components/ted-logo.tsx`: `TedMark` (só o robô) e `TedLogo` (o robô ao lado de "Ted Split"). O ícone do app (`src/app/icon.svg`) usa o mesmo desenho invertido: robô branco sobre fundo azul.
+- O componente fica em `src/components/ted-logo.tsx`: `TedMark` (só o robô) e `TedLogo` (o robô ao lado de "Ted Split"). O ícone do app (`src/app/icon.svg`) usa o mesmo desenho invertido: robô branco sobre fundo azul. As versões PNG, que o iPhone usa na tela de início e o Android no PWA, saem do mesmo desenho (`src/lib/robot-icon.tsx`): `apple-icon` (180 px) e `/pwa-icon/192`, `/512` e `/maskable`, este com mais margem para o recorte do Android.
 - O robô aparece só como marca: no cabeçalho da tela inicial, na entrada e no ícone. Não vira mascote espalhado pelas telas.
 
 ## Cores
