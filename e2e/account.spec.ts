@@ -5,9 +5,7 @@ import { signIn } from "./helpers";
 test("troca o avatar numa janela e salva", async ({ page }) => {
   await signIn(page, "luisa@exemplo.com");
   await page.goto("/account");
-  await page
-    .getByRole("button", { name: "Trocar avatar", exact: true })
-    .click();
+  await page.getByRole("button", { name: /Trocar avatar/ }).click();
   const dialog = page.getByRole("dialog", { name: "Escolha seu avatar" });
   await dialog.getByRole("button", { name: /Dinossauro/ }).click();
   await expect(dialog).toBeHidden();

@@ -3,7 +3,6 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { avatarOptions } from "@/components/avatar-picker";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +12,8 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * The avatar as one compact row: the current one and "Trocar avatar", which
- * opens the choices in a dialog. Posts `avatar` like AvatarPicker: the avatar
+ * The avatar as one compact row: the current one, with a pencil, opens the
+ * choices in a dialog. Posts `avatar` like AvatarPicker: the avatar
  * id, or an empty string for the initials.
  */
 export function AvatarField({
@@ -35,13 +34,14 @@ export function AvatarField({
   return (
     <div className="flex flex-col gap-2">
       <input type="hidden" name="avatar" value={value} />
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={`Avatar: ${current.label}. Trocar avatar`}
-          className="relative shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
+      {/* One button: the avatar with its pencil, and its name beside it. */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`Avatar: ${current.label}. Trocar avatar`}
+        className="-m-1 flex items-center gap-4 self-start rounded-2xl p-1 pr-3 text-left outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span className="relative shrink-0">
           <AvatarCircle content={current.content} initials={!current.id} big />
           <span
             aria-hidden
@@ -49,20 +49,12 @@ export function AvatarField({
           >
             <Pencil className="size-3.5" />
           </span>
-        </button>
-        <div className="min-w-0 flex-1">
-          <p className="font-bold text-graphite">Avatar</p>
-          <p className="text-sm text-pencil">{current.label}</p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setOpen(true)}
-          className="rounded-full font-bold"
-        >
-          Trocar avatar
-        </Button>
-      </div>
+        </span>
+        <span className="min-w-0">
+          <span className="block font-bold text-graphite">Avatar</span>
+          <span className="block text-sm text-pencil">{current.label}</span>
+        </span>
+      </button>
       {error && (
         <p role="alert" className="text-sm font-bold text-correction">
           {error}
