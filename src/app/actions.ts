@@ -189,8 +189,8 @@ const newGroupSchema = z.object({
   avatar: z.enum(GROUP_AVATAR_IDS, "Escolha um avatar para o grupo."),
 });
 
-// The creator always starts as a participant with 1 share. Roles and shares
-// change only on the group's split screen.
+// The creator always starts as a participant with 1 share; the friends they
+// tick join as viewers. Roles and shares change only on the split screen.
 export async function createGroup(
   _: FormState,
   form: FormData,
@@ -198,7 +198,13 @@ export async function createGroup(
   const r = newGroupSchema.safeParse(Object.fromEntries(form));
   if (!r.success) return { errors: fieldErrors(r.error) };
   const me = await repo.currentUser();
+  const userIds = [...new Set(form.getAll("userId").map(String))];
+  const friends = new Set((await repo.friendsOf(me.id)).map((u) => u.id));
+  if (userIds.some((id) => !friends.has(id))) {
+    return { message: "Só dá para adicionar amigos seus." };
+  }
   const group = await repo.createGroup({ ...r.data, createdBy: me.id });
+  if (userIds.length > 0) await repo.addMembers(group.id, me.id, userIds);
   revalidatePath("/");
   redirect(`/groups/${group.id}`);
 }

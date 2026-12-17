@@ -25,7 +25,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Grupos
 
 - Qualquer tipo de grupo: viagem, evento, festa. O piloto é um **réveillon**. Nada no app deve supor que o grupo é uma viagem.
-- **Adicionar amigos:** qualquer membro adiciona os próprios amigos ao grupo, pelo botão "Adicionar" da tela de rateio. Não existe convite por link para um grupo.
+- **Adicionar amigos:** quem cria o grupo já marca, na própria tela "Criar grupo", quais amigos entram. Depois, qualquer membro adiciona os próprios amigos pelo botão "Adicionar" da tela de rateio. Não existe convite por link para um grupo.
 - Quem é adicionado não escolhe o papel: começa como "só acompanha", e entrar no grupo nunca muda o saldo de ninguém. Para entrar na divisão, alguém do grupo inclui a pessoa no rateio.
 - Ninguém é tirado de um grupo depois de entrar. A pessoa adicionada não recebe aviso: o grupo aparece na lista dela, e o feed registra "Ana adicionou Carlos ao grupo".
 - **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo.

@@ -15,6 +15,7 @@ import {
 } from "@/app/actions";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { a11yProps, Field } from "@/components/fields";
+import { FriendChecklist, type FriendOption } from "@/components/friend-forms";
 import { GroupAvatarPicker } from "@/components/group-avatar";
 import { ActionBar } from "@/components/layout-parts";
 import { NotificationsSwitch } from "@/components/notification-settings";
@@ -22,11 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormAction } from "@/components/use-form-action";
 
-export function NewGroupForm() {
-  const { onSubmit, pending, errors } = useFormAction(createGroup);
+export function NewGroupForm({ friends }: { friends: FriendOption[] }) {
+  const { state, onSubmit, pending, errors } = useFormAction(createGroup);
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col" noValidate>
-      <div className="flex flex-col gap-6 px-4 py-6">
+      <div className="flex flex-col gap-6 px-4 pt-6 pb-4">
         <Field
           id="name"
           label="Nome do grupo"
@@ -43,11 +44,25 @@ export function NewGroupForm() {
           />
         </Field>
         <GroupAvatarPicker error={errors.avatar} />
-        <p className="text-sm text-pencil">
-          Você entra no rateio com 1 cota. Depois de criar, adicione seus amigos
-          e ajuste as cotas em Rateio.
-        </p>
       </div>
+      {friends.length > 0 && (
+        <FriendChecklist
+          friends={friends}
+          legend="Quem entra no grupo"
+          legendVisible
+        />
+      )}
+      <p className="px-4 pt-4 pb-6 text-sm text-pencil">
+        Você entra no rateio com 1 cota.{" "}
+        {friends.length > 0
+          ? "Quem você marcar entra só acompanhando. Depois, ajuste as cotas em Rateio."
+          : "Depois de criar, adicione seus amigos e ajuste as cotas em Rateio."}
+      </p>
+      {state.message && (
+        <p role="alert" className="px-4 pb-4 font-bold text-correction">
+          {state.message}
+        </p>
+      )}
       <ActionBar>
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? "Criando…" : "Criar grupo"}

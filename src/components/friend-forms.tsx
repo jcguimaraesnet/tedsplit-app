@@ -172,6 +172,54 @@ export type FriendOption = {
   emoji: string | null;
 };
 
+/** Friends to tick, posted as `userId`, one per ticked friend. */
+export function FriendChecklist({
+  friends,
+  legend,
+  legendVisible = false,
+}: {
+  friends: FriendOption[];
+  legend: string;
+  legendVisible?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend
+        className={
+          legendVisible
+            ? "mb-2 px-4 text-[0.95rem] font-bold text-graphite"
+            : "sr-only"
+        }
+      >
+        {legend}
+      </legend>
+      <ul className="divide-y divide-rule border-y border-rule">
+        {friends.map((f) => (
+          <li key={f.userId}>
+            <label
+              className={cn(
+                "flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3",
+                "has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-inset",
+              )}
+            >
+              <Avatar name={f.name} color={f.color} emoji={f.emoji} />
+              <span className="min-w-0 flex-1 truncate font-bold text-graphite">
+                {f.name}
+              </span>
+              <input
+                type="checkbox"
+                name="userId"
+                value={f.userId}
+                className="size-5 accent-[var(--ink)]"
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  );
+}
+
 /** Picks friends to add to a group. They join as viewers. */
 export function AddFriendsForm({
   groupId,
@@ -192,32 +240,7 @@ export function AddFriendsForm({
   }, [state, router, groupId]);
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col" noValidate>
-      <fieldset>
-        <legend className="sr-only">Amigos para adicionar</legend>
-        <ul className="divide-y divide-rule border-y border-rule">
-          {friends.map((f) => (
-            <li key={f.userId}>
-              <label
-                className={cn(
-                  "flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3",
-                  "has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-inset",
-                )}
-              >
-                <Avatar name={f.name} color={f.color} emoji={f.emoji} />
-                <span className="min-w-0 flex-1 truncate font-bold text-graphite">
-                  {f.name}
-                </span>
-                <input
-                  type="checkbox"
-                  name="userId"
-                  value={f.userId}
-                  className="size-5 accent-[var(--ink)]"
-                />
-              </label>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
+      <FriendChecklist friends={friends} legend="Amigos para adicionar" />
       <p className="px-4 pt-4 text-sm text-pencil">
         Quem você adicionar entra só acompanhando, sem mudar nenhum saldo, e
         vira amigo de todo o grupo. Depois, ajuste as cotas no rateio.
