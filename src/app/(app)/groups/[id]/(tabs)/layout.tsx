@@ -41,7 +41,7 @@ export default async function GroupTabsLayout({
               variant="outline"
               className="mr-2 h-10 rounded-full bg-paper px-3.5 font-bold text-ink"
             >
-              <Link href={`/groups/${group.id}/split`}>Rateio</Link>
+              <Link href={`/groups/${group.id}/split`}>Editar</Link>
             </Button>
           )
         }

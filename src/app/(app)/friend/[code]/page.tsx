@@ -31,10 +31,10 @@ export default async function FriendInvite({
         <TopBar title="Convite de amizade" backHref="/" />
         <main className="flex-1 px-4 py-8">
           <p className="text-lg font-bold text-ink">
-            Este link de amizade não vale mais.
+            Este link de amizade não funciona.
           </p>
           <p className="mt-1 mb-6 text-graphite">
-            Peça um link novo a quem te convidou.
+            Confira se ele chegou inteiro, ou peça de novo a quem te convidou.
           </p>
           <Button asChild variant="outline">
             <Link href="/">Ir para seus grupos</Link>

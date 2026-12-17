@@ -11,7 +11,6 @@ import {
   sql,
 } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { newFriendCode } from "@/lib/auth";
 import { db, schema as s } from "@/lib/db";
 import { friendPair } from "@/lib/domain/friends";
 import type {
@@ -269,16 +268,6 @@ async function befriendAll(ex: Executor, userIds: string[]) {
 export async function befriend(a: string, b: string) {
   if (a === b) return;
   await befriendAll(db, [a, b]);
-}
-
-/** A new friend link for the person; the old one stops working. */
-export async function regenerateFriendCode(userId: string): Promise<string> {
-  const code = newFriendCode();
-  await db
-    .update(s.user)
-    .set({ friendCode: code })
-    .where(eq(s.user.id, userId));
-  return code;
 }
 
 // ---------- Feed ----------

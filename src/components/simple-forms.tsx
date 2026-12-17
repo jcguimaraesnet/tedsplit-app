@@ -18,7 +18,7 @@ import { AvatarField } from "@/components/avatar-field";
 import { AvatarPicker } from "@/components/avatar-picker";
 import { a11yProps, Field } from "@/components/fields";
 import { FriendChecklist, type FriendOption } from "@/components/friend-forms";
-import { GroupAvatarPicker } from "@/components/group-avatar";
+import { GroupAvatarField } from "@/components/group-avatar-field";
 import { ActionBar } from "@/components/layout-parts";
 import { NotificationsSwitch } from "@/components/notification-settings";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export function NewGroupForm({ friends }: { friends: FriendOption[] }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-1 flex-col" noValidate>
       <div className="flex flex-col gap-6 px-4 pt-6 pb-4">
+        <GroupAvatarField error={errors.avatar} />
         <Field
           id="name"
           label="Nome do grupo"
@@ -45,7 +46,6 @@ export function NewGroupForm({ friends }: { friends: FriendOption[] }) {
             autoFocus
           />
         </Field>
-        <GroupAvatarPicker error={errors.avatar} />
       </div>
       {friends.length > 0 && (
         <FriendChecklist
@@ -57,8 +57,8 @@ export function NewGroupForm({ friends }: { friends: FriendOption[] }) {
       <p className="px-4 pt-4 pb-6 text-sm text-pencil">
         Você entra no rateio com 1 cota.{" "}
         {friends.length > 0
-          ? "Quem você marcar entra só acompanhando. Depois, ajuste as cotas em Rateio."
-          : "Depois de criar, adicione seus amigos e ajuste as cotas em Rateio."}
+          ? "Quem você marcar entra só acompanhando. Depois, ajuste as cotas em Editar, dentro do grupo."
+          : "Depois de criar, adicione seus amigos e ajuste as cotas em Editar, dentro do grupo."}
       </p>
       {state.message && (
         <p role="alert" className="px-4 pb-4 font-bold text-correction">

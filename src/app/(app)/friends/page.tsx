@@ -11,6 +11,10 @@ export const metadata = { title: "Amigos" };
 export default async function Friends() {
   const me = await repo.currentUser();
   const friends = await repo.friendsOf(me.id);
+  const link = new URL(
+    `/friend/${me.friendCode}`,
+    process.env.BETTER_AUTH_URL,
+  ).toString();
 
   return (
     <>
@@ -23,7 +27,7 @@ export default async function Friends() {
           Mande para quem divide contas com você. Quem aceitar vira seu amigo, e
           vocês podem se adicionar nos grupos.
         </p>
-        <FriendLinkActions code={me.friendCode} />
+        <FriendLinkActions link={link} />
       </section>
 
       <section aria-labelledby="friends-title" className="pb-8">

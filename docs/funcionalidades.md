@@ -18,7 +18,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 - Como o mesmo pessoal se junta em vários eventos ao longo do ano, ninguém convida para cada grupo: cada pessoa tem uma lista de **amigos** e adiciona amigos aos grupos.
 - A amizade é mútua e não tem outro estado: ou as duas pessoas são amigas, ou não são. Não existe desfazer amizade.
-- **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). Gerar um link novo faz o antigo parar de funcionar; os amigos que já existem continuam.
+- **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). O link não muda: a tela Amigos mostra o link por extenso, para a pessoa ver o que está mandando, e o botão "Copiar meu link". Não há "Gerar link novo" (tirado pelo usuário em 2026-12-17, por ser desnecessário).
 - Quem abre o link e já tem conta vê o convite e toca em "Aceitar amizade de Ana". Quem não tem conta faz o cadastro normal (Google ou e-mail e senha) e já termina amigo de quem mandou o link.
 - **Amigos pelo grupo:** quem entra num grupo vira amigo de todos os membros dele.
 - A tela **Amigos** abre pela barra de navegação. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
@@ -29,7 +29,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - **Adicionar amigos:** quem cria o grupo já marca, na própria tela "Criar grupo", quais amigos entram. Depois, qualquer membro adiciona os próprios amigos pelo botão "Adicionar" da tela de rateio. Não existe convite por link para um grupo.
 - Quem é adicionado não escolhe o papel: começa como "só acompanha", e entrar no grupo nunca muda o saldo de ninguém. Para entrar na divisão, alguém do grupo inclui a pessoa no rateio.
 - Ninguém é tirado de um grupo depois de entrar. A pessoa adicionada não recebe aviso: o grupo aparece na lista dela, e o feed registra "Ana adicionou Carlos ao grupo".
-- **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo.
+- **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo. Na tela de criar, ele é o primeiro campo e abre as opções numa janela.
 - Cada membro tem um de dois papéis:
   - **participa do rateio:** entra na divisão das despesas e tem saldo;
   - **só acompanha:** vê tudo o que acontece no grupo, não entra na divisão e não deve nada.
@@ -48,7 +48,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
   Decidido pelo usuário em 2026-12-17, para a tela ficar curta. Substitui a escolha explícita entre "participa do rateio" e "só acompanha", que ocupava um bloco por pessoa.
 - Quem participa tem um número inteiro de **cotas**, a partir de 1. Cota 1 para todos dá a divisão igual.
   Não há divisão igual, por valor nem por porcentagem, porque as cotas cobrem esses casos.
-- Quem cria o grupo define o rateio. Depois, qualquer membro do grupo pode alterá-lo.
+- Quem cria o grupo define o rateio. Depois, qualquer membro do grupo pode alterá-lo, pelo botão "Editar" do grupo.
 - Ao criar o grupo, quem cria não escolhe o papel: entra no rateio com 1 cota. Papel e cotas, de quem cria e de quem é adicionado, só mudam na tela de rateio do grupo.
 - Uma mudança no rateio vale para **todas** as despesas do grupo, inclusive as que já foram lançadas.
 - Não existe despesa que vale só para parte do grupo. Quem precisar disso cria outro grupo.

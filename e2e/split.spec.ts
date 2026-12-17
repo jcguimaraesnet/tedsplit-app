@@ -6,14 +6,15 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
   await signIn(page);
   await page.getByRole("link", { name: "Criar grupo" }).click();
   await page.getByLabel("Nome do grupo").fill(`Rateio ${Date.now()}`);
-  await page.locator("label", { hasText: "Pizza" }).click();
+  await page.getByRole("button", { name: /Avatar do grupo/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Pizza/ }).click();
   await page.getByText("Carlos Mendes").click();
   await page.getByRole("button", { name: "Criar grupo" }).click();
   await expect(
     page.getByRole("img", { name: "Rateio: Ana Souza, 1 cota" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Rateio" }).click();
+  await page.getByRole("link", { name: "Editar" }).click();
   const carlos = page
     .getByRole("listitem")
     .filter({ hasText: "Carlos Mendes" });

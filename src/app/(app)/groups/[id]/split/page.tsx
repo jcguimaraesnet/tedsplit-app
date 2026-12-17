@@ -6,7 +6,7 @@ import { loadGroup } from "@/lib/data/group-context";
 import { formatBRL } from "@/lib/domain/money";
 import { plural } from "@/lib/format";
 
-export const metadata = { title: "Rateio" };
+export const metadata = { title: "Editar grupo" };
 
 export default async function Split({
   params,
@@ -30,7 +30,7 @@ export default async function Split({
 
   return (
     <>
-      <TopBar title="Rateio do grupo" backHref={`/groups/${group.id}`} />
+      <TopBar title="Editar grupo" backHref={`/groups/${group.id}`} />
       <SplitForm
         groupId={group.id}
         people={group.members.map((m) => ({

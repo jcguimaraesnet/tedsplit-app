@@ -323,7 +323,7 @@ export async function acceptFriendship(
   if (!owner)
     return {
       message:
-        "Este link de amizade não vale mais. Peça um link novo a quem te convidou.",
+        "Este link de amizade não funciona. Confira se ele chegou inteiro, ou peça de novo a quem te convidou.",
     };
   if (owner.id === me.id) return { message: "Este é o seu próprio link." };
   // No revalidation: it would redraw this screen as "already friends" before
@@ -334,14 +334,6 @@ export async function acceptFriendship(
     ok: true,
     message: `Agora você e ${firstName(owner.name)} são amigos.`,
   };
-}
-
-/** A new friend link: the old one stops working. Returns the new code. */
-export async function renewFriendLink(): Promise<FormState & { code: string }> {
-  const me = await repo.currentUser();
-  const code = await repo.regenerateFriendCode(me.id);
-  revalidatePath("/friends");
-  return { ok: true, code };
 }
 
 // Friends join as viewers, so adding people never changes a balance. Roles and
