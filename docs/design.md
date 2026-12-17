@@ -79,7 +79,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 - Na tela de rateio, cada pessoa é uma linha: avatar, nome e, à direita, − e + com o número de cotas no meio. Com 0 cotas, o número fica cinza e "Só acompanha" aparece embaixo do nome. O interruptor de avisos fica junto dos dados, e "Salvar dados" é o último elemento da tela.
 - Todo botão mostra a mãozinha do mouse. Os itens da barra de navegação reagem ao passar o mouse: o botão inteiro ganha fundo, num quadrado de cantos arredondados, e o texto fica azul-caneta. A pílula do ícone só marca a tela atual e, no hover, some no fundo do quadrado: um hover só (pedido do usuário, 2026-12-17).
 - As abas do grupo (Despesas, Pagamentos e Saldos) são um seletor em pílula: a aba aberta fica num botão branco.
-- Cada grupo da tela inicial mostra o padrão "6 pessoas · 2 cotas", com as cotas de quem está vendo (0 para quem só acompanha).
+- Cada grupo da tela inicial mostra "2 pessoas devendo · Você deve R$ 500,00" (caneta vermelha) ou "· Você tem a receber R$ 500,00" (marca-texto), a sua parte sem quebrar no meio. Também pode mostrar "Você está quite", "Você só acompanha", "Tudo acertado" ou "Nenhuma despesa ainda".
 - Alvos de toque com pelo menos 44 px de altura.
 
 ```

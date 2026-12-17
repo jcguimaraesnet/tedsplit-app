@@ -6,7 +6,50 @@ import { SplitBar } from "@/components/split-bar";
 import { TedLogo } from "@/components/ted-logo";
 import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
+import { formatBRL } from "@/lib/domain/money";
+import { computeBalances } from "@/lib/domain/split";
+import type { Expense, Group, Payment } from "@/lib/domain/types";
 import { colorInGroup, firstName, PERSON_COLORS, plural } from "@/lib/format";
+
+/**
+ * The card's main line: how many people owe, and what is yours to pay or to
+ * receive. Only per group; the home screen never adds groups into a total.
+ */
+function groupStatus(
+  group: Group,
+  meId: string,
+  ledger: { expenses: Expense[]; payments: Payment[] } | undefined,
+) {
+  if (!ledger || (ledger.expenses.length === 0 && ledger.payments.length === 0))
+    return null;
+  const { rows } = computeBalances(group, ledger.expenses, ledger.payments);
+  const debtors = rows.filter((r) => r.balanceCents < 0).length;
+  const cents = rows.find((r) => r.userId === meId)?.balanceCents ?? 0;
+  const viewer =
+    group.members.find((m) => m.userId === meId)?.role !== "participant";
+  return { debtors, cents, viewer };
+}
+
+/** Yours, in the design's colors: red pen for what you owe, highlighter for what you get. */
+function MyPart({ cents, viewer }: { cents: number; viewer: boolean }) {
+  if (cents < 0)
+    return (
+      <span className="font-bold whitespace-nowrap text-correction">
+        Você deve {formatBRL(-cents)}
+      </span>
+    );
+  if (cents > 0)
+    return (
+      <mark className="rounded bg-highlighter px-0.5 font-bold whitespace-nowrap text-ink">
+        Você tem a receber {formatBRL(cents)}
+      </mark>
+    );
+  return (
+    <span className="text-graphite">
+      {viewer ? "Você só acompanha" : "Você está quite"}
+    </span>
+  );
+}
 
 export default async function Home() {
   const me = await repo.currentUser();
@@ -16,6 +59,7 @@ export default async function Home() {
   );
   const groups = allGroups.filter((g) => !g.archivedAt);
   const archivedCount = allGroups.length - groups.length;
+  const ledgers = await repo.ledgersOf(groups.map((g) => g.id));
 
   return (
     <div className="flex flex-1 flex-col bg-desk">
@@ -44,8 +88,7 @@ export default async function Home() {
         ) : (
           <ul className="flex flex-col gap-3 px-4 pt-3.5">
             {groups.map((g) => {
-              const mine = g.members.find((m) => m.userId === me.id);
-              const myShares = mine?.role === "participant" ? mine.shares : 0;
+              const status = groupStatus(g, me.id, ledgers.get(g.id));
               const segments = g.members
                 .filter((m) => m.role === "participant")
                 .map((m) => ({
@@ -71,9 +114,20 @@ export default async function Home() {
                           {g.name}
                         </p>
                         <p className="mt-0.5 text-sm text-pencil">
-                          {plural(g.members.length, "pessoa", "pessoas")}
-                          {" · "}
-                          {plural(myShares, "cota", "cotas")}
+                          {!status ? (
+                            "Nenhuma despesa ainda"
+                          ) : status.debtors === 0 ? (
+                            "Tudo acertado"
+                          ) : (
+                            <>
+                              {plural(status.debtors, "pessoa", "pessoas")}{" "}
+                              devendo ·{" "}
+                              <MyPart
+                                cents={status.cents}
+                                viewer={status.viewer}
+                              />
+                            </>
+                          )}
                         </p>
                       </div>
                       <ChevronRight

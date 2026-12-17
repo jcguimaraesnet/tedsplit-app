@@ -189,6 +189,29 @@ export async function groupPayments(groupId: string): Promise<Payment[]> {
   return rows.map(toPayment);
 }
 
+/**
+ * Expenses and payments of several groups in two queries, by group id. For
+ * screens that show many groups at once, like the home screen.
+ */
+export async function ledgersOf(
+  groupIds: string[],
+): Promise<Map<string, { expenses: Expense[]; payments: Payment[] }>> {
+  const ledgers = new Map(
+    groupIds.map((id) => [
+      id,
+      { expenses: [] as Expense[], payments: [] as Payment[] },
+    ]),
+  );
+  if (groupIds.length === 0) return ledgers;
+  const [expenses, payments] = await Promise.all([
+    db.select().from(s.expenses).where(inArray(s.expenses.groupId, groupIds)),
+    db.select().from(s.payments).where(inArray(s.payments.groupId, groupIds)),
+  ]);
+  for (const e of expenses) ledgers.get(e.groupId)?.expenses.push(toExpense(e));
+  for (const p of payments) ledgers.get(p.groupId)?.payments.push(toPayment(p));
+  return ledgers;
+}
+
 export async function findPayment(paymentId: string): Promise<Payment | null> {
   const [row] = await db
     .select()
