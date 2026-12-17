@@ -99,6 +99,11 @@
     font-size: 1rem;
     line-height: 1.5;
   }
+  /* Tailwind leaves buttons with the arrow cursor; the hand says "this acts". */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 /* Money amounts: tabular figures so columns line up. */

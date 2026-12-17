@@ -74,7 +74,8 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 - As telas de formulário (lançar despesa, rateio, conta) continuam em papel, sem cartões.
 - A ação principal de cada tela fica numa barra fixa embaixo, ao alcance do polegar.
 - As quatro telas principais têm a mesma barra de navegação embaixo: Grupos (a tela inicial), Feed, Amigos e Conta (com o avatar da pessoa). Elas não têm seta de voltar. Na tela inicial, "Criar grupo" flutua acima da barra, à direita. Dentro do grupo e nos formulários não há barra de navegação: no grupo, a barra fixa é a de "Lançar despesa".
-- Na tela "Sua conta", o botão "Salvar dados" fica logo abaixo dos campos que ele salva. Os avisos, o acesso para agentes e a privacidade vêm depois e valem sem salvar.
+- Na tela "Sua conta", "Acesso para agentes" (ícone de robô) e "Privacidade e termos" (ícone de escudo) são botões de ícone na barra de cima, ao lado de "Sair". O interruptor de avisos fica junto dos dados, e "Salvar dados" é o último elemento da tela.
+- Todo botão mostra a mãozinha do mouse. Os itens da barra de navegação reagem ao passar o mouse: o texto fica azul-caneta e a pílula do ícone ganha fundo.
 - As abas do grupo (Despesas, Pagamentos e Saldos) são um seletor em pílula: a aba aberta fica num botão branco.
 - Cada grupo da tela inicial mostra o padrão "6 pessoas · 2 cotas", com as cotas de quem está vendo (0 para quem só acompanha).
 - Alvos de toque com pelo menos 44 px de altura.

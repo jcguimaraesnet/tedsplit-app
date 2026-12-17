@@ -173,12 +173,13 @@ export default async function Opening() {
 const entryButton =
   "flex h-14 items-center justify-center gap-2.5 rounded-[1.125rem] text-[1.0625rem] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px";
 
-// The sample split under Ted: four people, eight shares.
+// The sample split under Ted: four people, nine shares. Nobody has a single
+// share, so every name fits in its segment, even on a small phone.
 const example = [
-  { name: "Ana", shares: 2, color: PERSON_COLORS[0] },
-  { name: "Carlos", shares: 2, color: PERSON_COLORS[1] },
-  { name: "Rita", shares: 1, color: PERSON_COLORS[2] },
-  { name: "Paulo", shares: 3, color: PERSON_COLORS[4] },
+  { name: "Michelle", shares: 2, color: PERSON_COLORS[0] },
+  { name: "Rafael", shares: 2, color: PERSON_COLORS[1] },
+  { name: "André", shares: 2, color: PERSON_COLORS[2] },
+  { name: "Fabiana", shares: 3, color: PERSON_COLORS[4] },
 ];
 
 /** The split bar, built segment by segment, with each one's shares below. */
@@ -195,8 +196,7 @@ function ExampleSplit() {
             key={p.name}
             aria-hidden
             className={cn(
-              "flex min-w-0 items-center overflow-hidden rounded-xl text-sm font-extrabold lg:text-base",
-              p.shares === 1 ? "px-1" : "px-2.5",
+              "flex min-w-0 items-center overflow-hidden rounded-xl px-2 text-[0.8125rem] font-extrabold whitespace-nowrap lg:px-3 lg:text-base",
               styles.grow,
             )}
             style={{
@@ -222,7 +222,7 @@ function ExampleSplit() {
         {example.map((p) => (
           <span
             key={p.name}
-            className={p.shares === 1 ? "" : "pl-0.5"}
+            className="pl-0.5"
             style={{ flexGrow: p.shares, flexBasis: 0 }}
           >
             {plural(p.shares, "cota", "cotas")}

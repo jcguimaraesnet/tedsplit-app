@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -96,8 +95,8 @@ export function ProfileForm({
       router.replace("/");
     }
   }, [state, router]);
-  // The save button sits right under the fields it saves. The settings below
-  // it (notices, agents, privacy) take effect on their own.
+  // "Salvar dados" is the last thing on the screen. Agent access and privacy
+  // are buttons in the top bar (see the account page).
   return (
     <div className="flex flex-col pb-8">
       <form
@@ -144,38 +143,13 @@ export function ProfileForm({
             autoComplete="off"
           />
         </Field>
+        <div className="border-t border-rule pt-5">
+          <NotificationsSwitch vapidKey={vapidKey} />
+        </div>
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? "Salvando…" : "Salvar dados"}
         </Button>
       </form>
-      <div className="mx-4 mt-8 flex flex-col gap-5 border-t border-rule pt-5">
-        <NotificationsSwitch vapidKey={vapidKey} />
-        <div className="border-t border-rule pt-5">
-          <Link
-            href="/account/agent-access"
-            className="-m-1 flex items-center gap-4 rounded-lg p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span className="flex-1">
-              <span className="block font-bold text-graphite">
-                Acesso para agentes
-              </span>
-              <span className="block text-sm text-pencil">
-                Deixe um agente de IA consultar os seus grupos e lançar despesas
-                e pagamentos pelo MCP.
-              </span>
-            </span>
-            <ChevronRight aria-hidden className="size-5 text-pencil" />
-          </Link>
-        </div>
-        <p className="border-t border-rule pt-3">
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Privacidade e termos
-          </Link>
-        </p>
-      </div>
     </div>
   );
 }

@@ -81,15 +81,17 @@ function NavItem({
       href={href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.8125rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        current ? "font-bold text-ink" : "text-pencil",
+        "group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.8125rem] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+        current ? "font-bold text-ink" : "text-pencil hover:text-ink",
       )}
     >
       <span
         aria-hidden
         className={cn(
-          "flex h-[1.875rem] w-14 items-center justify-center rounded-full",
-          current && "bg-secondary",
+          "flex h-[1.875rem] w-14 items-center justify-center rounded-full transition-colors",
+          current
+            ? "bg-secondary group-hover:bg-rule"
+            : "group-hover:bg-secondary",
         )}
       >
         {icon}
