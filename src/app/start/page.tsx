@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { signInWithGoogle } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
+import { ExampleSplit, Slogan } from "@/components/example-split";
 import { googleEnabled } from "@/lib/auth";
-import { PERSON_COLORS, plural } from "@/lib/format";
+import { PERSON_COLORS } from "@/lib/format";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import styles from "./opening.module.css";
@@ -39,7 +40,7 @@ export default async function Opening() {
         <div className="flex flex-col items-center px-5 pt-3 lg:col-start-1 lg:row-start-3 lg:items-start lg:px-0 lg:pt-0">
           <TedBadge />
 
-          <ExampleSplit />
+          <ExampleSplit className="mt-6 px-1 lg:mt-8 lg:max-w-[30rem] lg:px-0" />
 
           <p
             className={cn(
@@ -48,10 +49,7 @@ export default async function Opening() {
             )}
             style={{ animationDelay: "2.2s" }}
           >
-            Um app de rateio de contas para você conversar na{" "}
-            <span className={styles.highlight}>
-              sua inteligência artificial.
-            </span>
+            <Slogan sweepDelay={6.2} />
           </p>
         </div>
 
@@ -172,66 +170,6 @@ export default async function Opening() {
 
 const entryButton =
   "flex h-14 items-center justify-center gap-2.5 rounded-[1.125rem] text-[1.0625rem] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px";
-
-// The sample split under Ted: four people, nine shares. Nobody has a single
-// share, so every name fits in its segment, even on a small phone.
-const example = [
-  { name: "Michelle", shares: 2, color: PERSON_COLORS[0] },
-  { name: "Rafael", shares: 2, color: PERSON_COLORS[1] },
-  { name: "André", shares: 2, color: PERSON_COLORS[2] },
-  { name: "Fabiana", shares: 3, color: PERSON_COLORS[4] },
-];
-
-/** The split bar, built segment by segment, with each one's shares below. */
-function ExampleSplit() {
-  return (
-    <div className="relative z-10 mt-6 w-full px-1 lg:mt-8 lg:max-w-[30rem] lg:px-0">
-      <div
-        role="img"
-        aria-label={`Rateio de exemplo: ${example.map((p) => `${p.name}, ${plural(p.shares, "cota", "cotas")}`).join("; ")}`}
-        className="flex h-11 gap-1 lg:h-12"
-      >
-        {example.map((p, i) => (
-          <span
-            key={p.name}
-            aria-hidden
-            className={cn(
-              "flex min-w-0 items-center overflow-hidden rounded-xl px-2 text-[0.8125rem] font-extrabold whitespace-nowrap lg:px-3 lg:text-base",
-              styles.grow,
-            )}
-            style={{
-              flexGrow: p.shares,
-              flexBasis: 0,
-              backgroundColor: p.color.background,
-              color: p.color.text,
-              animationDelay: `${1.1 + i * 0.15}s`,
-            }}
-          >
-            {p.name}
-          </span>
-        ))}
-      </div>
-      <div
-        aria-hidden
-        className={cn(
-          "mt-1.5 flex gap-1 text-[0.8125rem] whitespace-nowrap text-pencil lg:text-sm",
-          styles.rise,
-        )}
-        style={{ animationDelay: "2s" }}
-      >
-        {example.map((p) => (
-          <span
-            key={p.name}
-            className="pl-0.5"
-            style={{ flexGrow: p.shares, flexBasis: 0 }}
-          >
-            {plural(p.shares, "cota", "cotas")}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** Ted on an ink disc, with ripples around him. */
 function TedBadge() {

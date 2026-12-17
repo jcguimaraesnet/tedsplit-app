@@ -1,8 +1,8 @@
 /*
  * Motion of the opening screen (see docs/design.md, "Movimento").
  * Ted drops in once, then keeps floating, blinking and glowing with ripples
- * around him. The sample split, the conversation and the highlighter play
- * once, on load, top to bottom.
+ * around him. The conversation plays once, on load, top to bottom. The sample
+ * split and the slogan's highlighter move by src/components/example-split.
  * Every element's own style is its finished look; entrances only add a "from".
  */
 
@@ -35,11 +35,6 @@
   animation: talk 0.45s ease-in-out 0.95s 3;
 }
 
-.grow {
-  transform-origin: left;
-  animation: grow 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-
 .message {
   transform-origin: bottom left;
   animation: pop 450ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
@@ -56,16 +51,6 @@
 
 .rise {
   animation: rise 600ms ease-out both;
-}
-
-.highlight {
-  background:
-    linear-gradient(var(--highlighter), var(--highlighter)) no-repeat 0 88% /
-    100% 0.62em;
-  padding: 0 0.1em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  animation: sweep 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 6.2s both;
 }
 
 @keyframes drop {
@@ -119,13 +104,6 @@
   }
 }
 
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-}
-
 @keyframes pop {
   from {
     transform: translateY(12px) scale(0.95);
@@ -162,12 +140,6 @@
   }
 }
 
-@keyframes sweep {
-  from {
-    background-size: 0% 0.62em;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .badge,
   .ring,
@@ -175,12 +147,10 @@
   .eyes,
   .glow,
   .mouth,
-  .grow,
   .message,
   .typing,
   .dot,
-  .rise,
-  .highlight {
+  .rise {
     animation: none;
   }
 }

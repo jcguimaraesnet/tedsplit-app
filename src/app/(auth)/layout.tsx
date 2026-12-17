@@ -1,18 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { SplitBar } from "@/components/split-bar";
+import { ExampleSplit, riseClass, Slogan } from "@/components/example-split";
 import { TedLogo } from "@/components/ted-logo";
-import { PERSON_COLORS } from "@/lib/format";
 import { getSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
-// Example split bar: four people with different shares.
-const example = [
-  { userId: "a", name: "Ana Souza", shares: 2, color: PERSON_COLORS[0] },
-  { userId: "b", name: "Carlos Mendes", shares: 2, color: PERSON_COLORS[1] },
-  { userId: "c", name: "Rita Alves", shares: 1, color: PERSON_COLORS[2] },
-  { userId: "d", name: "Paulo Nogueira", shares: 3, color: PERSON_COLORS[3] },
-];
+// The sign-in screens (sign in, sign up, a friend's invite, password reset)
+// tell the opening's story: the slogan and the same sample split, in motion.
 
 export default async function AuthLayout({
   children,
@@ -29,15 +24,16 @@ export default async function AuthLayout({
       >
         <TedLogo size="lg" />
       </Link>
-      <h1 className="mt-10 text-[2.1rem] leading-[1.1] font-bold text-ink">
-        O grupo combina, e o Ted divide a conta e lembra quem deve.
+      <h1
+        className={cn(
+          "mt-9 text-[1.75rem] leading-[1.15] font-extrabold tracking-[-0.01em] text-ink",
+          riseClass,
+        )}
+        style={{ animationDelay: "0.1s" }}
+      >
+        <Slogan sweepDelay={1.6} />
       </h1>
-      <p className="mt-3 text-lg text-graphite">
-        Um app para dividir contas com base em cotas.
-      </p>
-      <div aria-hidden className="mt-8 mb-10">
-        <SplitBar segments={example} size="tall" />
-      </div>
+      <ExampleSplit delay={0.4} className="mt-7 mb-10" />
       {children}
       <p className="mt-auto pt-10 text-sm text-pencil">
         Ao usar o Ted Split, você aceita os{" "}

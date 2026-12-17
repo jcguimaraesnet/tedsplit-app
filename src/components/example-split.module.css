@@ -1,0 +1,52 @@
+/*
+ * Motion of the sample split and of the slogan's highlighter, shared by the
+ * opening (/start) and the sign-in screens (see docs/design.md, "Movimento").
+ * Every element's own style is its finished look; entrances only add a "from".
+ */
+
+.grow {
+  transform-origin: left;
+  animation: grow 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.rise {
+  animation: rise 600ms ease-out both;
+}
+
+.highlight {
+  background:
+    linear-gradient(var(--highlighter), var(--highlighter)) no-repeat 0 88% /
+    100% 0.62em;
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: sweep 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 0.62em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grow,
+  .rise,
+  .highlight {
+    animation: none;
+  }
+}

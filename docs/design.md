@@ -69,6 +69,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 - Uma coluna de até 30 rem, centralizada. No celular, ela ocupa a tela toda; em telas largas, fica sobre o fundo.
 - **Exceção: a abertura.** Em telas de computador (a partir de 1024 px), ela ocupa a janela inteira em duas colunas: à esquerda o Ted, a régua, a frase e os botões; à direita a conversa de exemplo. No celular e no tablet, segue a coluna, como o resto do app.
 - O logo das telas "Entrar" e "Criar conta" leva de volta à abertura.
+- As telas de entrada ("Entrar", "Criar conta", o convite de um amigo e a troca de senha) contam a mesma história da abertura: o slogan e a mesma régua de exemplo (Michelle, Rafael, André e Fabiana), sem o Ted grande nem a conversa. A régua e o slogan ficam num componente só (`src/components/example-split.tsx`), para não divergirem. Pedido do usuário, 2026-12-17.
 - Texto alinhado à esquerda e valores à direita.
 - Na tela inicial e nas abas do grupo, o conteúdo fica em **cartões** brancos de cantos bem arredondados (24 px), com sombra leve, sobre a mesa. Dentro de um cartão, as linhas continuam separadas pela pauta.
 - As telas de formulário (lançar despesa, rateio, conta) continuam em papel, sem cartões.
@@ -103,6 +104,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 - Dois momentos orquestrados:
   - na abertura, de cima para baixo: o Ted cai, a régua se monta faixa por faixa e mostra as cotas, a frase sobe, as mensagens da conversa de exemplo entram uma a uma (com o Ted "digitando") e o marca-texto passa sob "sua inteligência artificial". Isso acontece uma vez, ao carregar; depois só o Ted segue se mexendo;
   - o marca-texto preenche o cartão do seu saldo quando a aba Saldos abre.
+- Nas telas de entrada, a mesma régua se monta e o marca-texto passa sob o slogan, mais cedo que na abertura, porque lá não há conversa antes.
 - A régua anima a largura das faixas quando as cotas mudam, como resposta à ação da pessoa.
 - Tudo respeita `prefers-reduced-motion`.
 
