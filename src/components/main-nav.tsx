@@ -90,9 +90,9 @@ function NavItem({
         aria-hidden
         className={cn(
           "flex h-[1.875rem] w-14 items-center justify-center rounded-full transition-colors",
-          // The pill marks the current screen; on hover it darkens so it
-          // still shows over the button's background.
-          current && "bg-secondary group-hover:bg-rule",
+          // The pill marks the current screen. On hover it blends into the
+          // button's background, so there is a single hover, the square.
+          current && "bg-secondary",
         )}
       >
         {icon}
