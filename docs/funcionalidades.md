@@ -8,14 +8,27 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Contas
 
 - Login com Google ou com e-mail e senha.
-- O cadastro sempre exige uma **chave Pix**, tanto de quem chega por um convite quanto de quem se cadastra sem convite.
+- O cadastro sempre exige uma **chave Pix**, tanto de quem chega pelo link de amizade de alguém quanto de quem se cadastra sem link.
 - A chave Pix de uma pessoa só aparece para os membros dos grupos que ela tem em comum com eles. A própria pessoa pode trocar a chave quando quiser.
+- **Avatar:** no cadastro por e-mail e senha, e numa etapa logo depois do cadastro pelo Google (junto com a chave Pix), a pessoa pode escolher um avatar ou ficar com as iniciais. Dá para trocar depois em "Sua conta". As opções são temas genéricos, sem personagens licenciados (ver `docs/design.md`).
 - Só pt-BR.
+
+### Amigos
+
+- Como o mesmo pessoal se junta em vários eventos ao longo do ano, ninguém convida para cada grupo: cada pessoa tem uma lista de **amigos** e adiciona amigos aos grupos.
+- A amizade é mútua e não tem outro estado: ou as duas pessoas são amigas, ou não são. Não existe desfazer amizade.
+- **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). Gerar um link novo faz o antigo parar de funcionar; os amigos que já existem continuam.
+- Quem abre o link e já tem conta vê o convite e toca em "Aceitar amizade de Ana". Quem não tem conta faz o cadastro normal (Google ou e-mail e senha) e já termina amigo de quem mandou o link.
+- **Amigos pelo grupo:** quem entra num grupo vira amigo de todos os membros dele.
+- A tela **Amigos** abre pelo menu do avatar, na tela inicial. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
 
 ### Grupos
 
 - Qualquer tipo de grupo: viagem, evento, festa. O piloto é um **réveillon**. Nada no app deve supor que o grupo é uma viagem.
-- Convite por link.
+- **Adicionar amigos:** qualquer membro adiciona os próprios amigos ao grupo, pelo botão "Adicionar" da tela de rateio. Não existe convite por link para um grupo.
+- Quem é adicionado não escolhe o papel: começa como "só acompanha", e entrar no grupo nunca muda o saldo de ninguém. Para entrar na divisão, alguém do grupo inclui a pessoa no rateio.
+- Ninguém é tirado de um grupo depois de entrar. A pessoa adicionada não recebe aviso: o grupo aparece na lista dela, e o feed registra "Ana adicionou Carlos ao grupo".
+- **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo.
 - Cada membro tem um de dois papéis:
   - **participa do rateio:** entra na divisão das despesas e tem saldo;
   - **só acompanha:** vê tudo o que acontece no grupo, não entra na divisão e não deve nada.
@@ -23,6 +36,9 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
   Exemplo: num casal, às vezes só o marido entra no rateio e a esposa só acompanha; às vezes é o contrário.
 - Os dois papéis podem lançar despesas e registrar pagamentos (ver abaixo).
 - Não há conceito de família.
+- **Excluir grupo:** qualquer membro pode, mas só quando o grupo está vazio: todas as despesas e todos os pagamentos excluídos. O grupo some para todos e não dá para desfazer, mas os eventos dele continuam no feed de quem era membro. A opção fica no fim da tela de rateio.
+- **Arquivar grupo:** qualquer membro pode, mas só quando todos os saldos estão quitados. O grupo arquivado sai da lista de grupos, fica só para consulta (ninguém lança, edita, paga, muda o rateio nem adiciona amigos) e pode ser desarquivado por qualquer membro, num aviso no topo do grupo. A opção de arquivar também fica no fim da tela de rateio.
+- **Grupos arquivados:** um link discreto no fim da lista de grupos ("1 grupo arquivado") leva à lista dos arquivados. Ele só aparece quando existe algum.
 
 ### Rateio
 
@@ -31,6 +47,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - Quem participa tem um número inteiro de **cotas**, a partir de 1. Cota 1 para todos dá a divisão igual.
   Não há divisão igual, por valor nem por porcentagem, porque as cotas cobrem esses casos.
 - Quem cria o grupo define o rateio. Depois, qualquer membro do grupo pode alterá-lo.
+- Ao criar o grupo, quem cria não escolhe o papel: entra no rateio com 1 cota. Papel e cotas, de quem cria e de quem é adicionado, só mudam na tela de rateio do grupo.
 - Uma mudança no rateio vale para **todas** as despesas do grupo, inclusive as que já foram lançadas.
 - Não existe despesa que vale só para parte do grupo. Quem precisar disso cria outro grupo.
 
@@ -56,17 +73,31 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Acerto de contas
 
 - O app não movimenta dinheiro e não se integra a nenhum meio de pagamento.
-- Ao ver um saldo a pagar, a pessoa tem um botão para **copiar a chave Pix** de quem recebe. Não há QR Code.
+- Numa transferência em que é ela quem paga, a pessoa tem um botão para **copiar a chave Pix** de quem recebe. Nas transferências entre outros membros, o botão não aparece. Não há QR Code.
 - **Registrar pagamento:** qualquer membro registra no grupo que um valor foi pago, e o pagamento entra no cálculo dos saldos.
   - Um pagamento tem **pago por**, **recebido por** e **valor**. Quem paga e quem recebe são sempre participantes do rateio.
   - O "pago por" segue a mesma regra das despesas: vem preenchido com quem está registrando, se essa pessoa participa do rateio. Se não participa, vem em branco, e ela escolhe um participante.
   - Ao lado de cada transferência que o saldo sugere, um botão "registrar pagamento" abre o formulário já preenchido com quem paga, quem recebe e o valor. A pessoa pode ajustar antes de salvar.
-  - Qualquer membro pode desfazer um pagamento registrado.
+  - Qualquer membro pode editar ou excluir um pagamento registrado.
+  - Os pagamentos registrados ficam na aba **Pagamentos** do grupo, entre Despesas e Saldos. Como numa despesa, tocar num pagamento abre a tela dele, para editar (pago por, recebido por e valor) ou excluir.
+
+### Avisos
+
+- O app manda avisos no celular (notificações do aparelho) em **só dois casos**:
+  - **Pagamento registrado:** na tela de registrar pagamento, "Avisar Rita no celular" vem marcado, e quem recebeu é avisada. Dá para desmarcar. Não aparece quando quem recebe é a própria pessoa que registra, nem ao editar um pagamento.
+  - **Lembrar dívida:** em Saldos, nas transferências de quem te deve, um ícone discreto de sino manda um lembrete para quem deve, com o valor e o grupo. Vale **um lembrete por dia** para cada pessoa em cada grupo (dia de Brasília): depois disso, o sino fica apagado e, se tocado, explica que dá para lembrar de novo amanhã.
+- Nada mais gera aviso: entrar num grupo, despesas, rateio e o resto ficam só no feed.
+- **Permissão:** logo depois do cadastro, pelos dois caminhos (e-mail e Google), uma tela pergunta "Quer receber avisos no celular?", com "Ativar avisos" e "Agora não". Quem pula liga depois pelo interruptor "Avisos neste aparelho", em "Sua conta". A permissão vale por aparelho.
+- **iPhone:** os avisos só funcionam com o Ted Split na tela de início (iOS 16.4 ou mais novo). No Safari comum, no lugar do botão, a tela explica como adicionar o app à tela de início.
+- Os avisos usam Web Push, o padrão dos navegadores, sem custo (ver `docs/stack.md`).
+- No protótipo, a tela, o pedido de permissão, o interruptor, a caixa "Avisar" e o sino já existem, mas nenhum aviso é enviado: o envio entra junto com o servidor e o banco.
 
 ### Feed
 
-- O grupo tem uma guia de **feed**, alimentada por um histórico de eventos. Ela também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas, desfaz pagamentos e muda o rateio.
-- Não é um versionamento dos dados: é a lista do que aconteceu no grupo e de quem fez. Por exemplo: membro entrou, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, e pagamento registrado ou desfeito.
+- O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pelo menu do avatar, na tela inicial.
+- É alimentado por um histórico de eventos e também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas e pagamentos, muda o rateio e exclui ou arquiva o grupo.
+- Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
+- **Nenhum evento é apagado.** Excluir uma despesa ou um grupo não remove os eventos correspondentes. Os eventos de um grupo excluído continuam visíveis para quem era membro dele, marcados como "(excluído)".
 
 ### Plataforma
 

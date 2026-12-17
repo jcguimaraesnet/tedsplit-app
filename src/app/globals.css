@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Light theme only: "dark:" utilities from shadcn apply only under a .dark class, which is never set. */
+@custom-variant dark (&:is(.dark *));
+
+/* Identity: ballpoint-pen ink, notebook rules and a highlighter (see docs/design.md). */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --color-paper: var(--paper);
+  --color-backdrop: var(--backdrop);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-pencil: var(--pencil);
+  --color-rule: var(--rule);
+  --color-highlighter: var(--highlighter);
+  --color-correction: var(--correction);
+  --color-approval: var(--approval);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --paper: #ffffff;
+  --backdrop: #edf1f7;
+  --ink: #1c3d96;
+  --graphite: #2b2f3a;
+  --pencil: #5f6577;
+  --rule: #dce3ef;
+  --highlighter: #ffe24d;
+  --correction: #b83a23;
+  --approval: #1d7a4a;
+
+  --background: var(--paper);
+  --foreground: var(--graphite);
+  --card: var(--paper);
+  --card-foreground: var(--graphite);
+  --popover: var(--paper);
+  --popover-foreground: var(--graphite);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: #eef2fa;
+  --secondary-foreground: var(--ink);
+  --muted: #f3f5f9;
+  --muted-foreground: var(--pencil);
+  --accent: #eef2fa;
+  --accent-foreground: var(--ink);
+  --destructive: var(--correction);
+  --border: var(--rule);
+  --input: #c6d0e2;
+  --ring: var(--ink);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-backdrop text-foreground;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+/* Money amounts: tabular figures so columns line up. */
+.money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Highlighter: only on what belongs to the user. Sweeps once when the tab opens. */
+.highlighter {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--highlighter) 0.35em,
+    var(--highlighter) calc(100% - 0.3em),
+    transparent calc(100% - 0.1em)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.62em;
+  background-position: 0 88%;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: highlight-sweep 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 250ms both;
+}
+
+@keyframes highlight-sweep {
+  from {
+    background-size: 0% 0.62em;
+  }
+  to {
+    background-size: 100% 0.62em;
+  }
+}
+
+/* Split bar: segment widths follow the shares. */
+.split-segment {
+  transition: flex-grow 320ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlighter {
+    animation: none;
+  }
+  .split-segment {
+    transition: none;
+  }
+}
+
+/*
+ * Success notices in green pen, so a finished action is easy to notice.
+ * Unlayered on purpose: Sonner injects its own unlayered styles, which would
+ * beat anything inside a cascade layer.
+ */
+[data-sonner-toast][data-styled="true"][data-type="success"] {
+  background: var(--approval);
+  border-color: var(--approval);
+  color: #fff;
+  font-size: 1rem;
+  padding: 14px 16px;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgb(29 122 74 / 0.35);
+}
+[data-sonner-toast][data-type="success"] [data-title] {
+  font-weight: 700;
+}
+[data-sonner-toast][data-type="success"] [data-description] {
+  color: rgb(255 255 255 / 0.9);
+}
+[data-sonner-toast][data-type="success"] [data-icon] {
+  width: 22px;
+  height: 22px;
+}

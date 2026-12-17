@@ -83,6 +83,6 @@ Nenhum segredo entra no repo. Só os nomes e os lugares ficam aqui.
 
 | Segredo | Onde fica |
 |---|---|
-| Client secret do Google, senha do Postgres, segredo do Better Auth, API key do Resend | `/opt/tedsplit/.env` no servidor (permissão 600) e `.env.local` na máquina de desenvolvimento |
+| Client secret do Google, senha do Postgres, segredo do Better Auth, API key do Resend, chave privada VAPID dos avisos | `/opt/tedsplit/.env` no servidor (permissão 600) e `.env.local` na máquina de desenvolvimento |
 | Endereço do servidor e chave SSH privada do usuário `deploy` | Secrets do GitHub |
 | Token do R2 | Só no servidor, para o script de backup |
