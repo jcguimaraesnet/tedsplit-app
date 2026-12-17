@@ -1,0 +1,99 @@
+# Funcionalidades
+
+Escopo do app, fechado com o usuário em 2026-12-16. O princípio é a simplicidade.
+O que não está em "Escopo" está fora. Não existe lista "para depois".
+
+## Escopo
+
+### Contas
+
+- Login com Google ou com e-mail e senha.
+- O cadastro sempre exige uma **chave Pix**, tanto de quem chega por um convite quanto de quem se cadastra sem convite.
+- A chave Pix de uma pessoa só aparece para os membros dos grupos que ela tem em comum com eles. A própria pessoa pode trocar a chave quando quiser.
+- Só pt-BR.
+
+### Grupos
+
+- Qualquer tipo de grupo: viagem, evento, festa. O piloto é um **réveillon**. Nada no app deve supor que o grupo é uma viagem.
+- Convite por link.
+- Cada membro tem um de dois papéis:
+  - **participa do rateio:** entra na divisão das despesas e tem saldo;
+  - **só acompanha:** vê tudo o que acontece no grupo, não entra na divisão e não deve nada.
+
+  Exemplo: num casal, às vezes só o marido entra no rateio e a esposa só acompanha; às vezes é o contrário.
+- Os dois papéis podem lançar despesas e registrar pagamentos (ver abaixo).
+- Não há conceito de família.
+
+### Rateio
+
+- O rateio é uma **configuração do grupo**, e ela é a fonte da verdade para o cálculo. Não existe divisão escolhida em cada despesa.
+- Na configuração, cada membro tem uma escolha **explícita** entre "participa do rateio" e "só acompanha". Ninguém precisa adivinhar que uma cota zero deixaria alguém de fora.
+- Quem participa tem um número inteiro de **cotas**, a partir de 1. Cota 1 para todos dá a divisão igual.
+  Não há divisão igual, por valor nem por porcentagem, porque as cotas cobrem esses casos.
+- Quem cria o grupo define o rateio. Depois, qualquer membro do grupo pode alterá-lo.
+- Uma mudança no rateio vale para **todas** as despesas do grupo, inclusive as que já foram lançadas.
+- Não existe despesa que vale só para parte do grupo. Quem precisar disso cria outro grupo.
+
+### Despesas
+
+- Qualquer membro do grupo cria, edita e exclui despesas, inclusive quem só acompanha.
+- Campos de uma despesa:
+  - **descrição**, sem categorias: a descrição basta;
+  - **valor**, só em BRL, guardado em centavos (inteiro);
+  - **data**, já preenchida com a data em que a despesa é criada;
+  - **pago por**, obrigatório e sempre um membro que participa do rateio.
+- O "pago por" já vem preenchido com quem está lançando, se essa pessoa participa do rateio, e pode ser trocado por outro participante.
+  Se quem está lançando só acompanha, o campo vem em branco, e ela precisa escolher um participante.
+
+### Saldos e totais
+
+- O saldo só aparece **dentro de cada grupo**. A tela inicial não mostra um total geral, para não confundir.
+- O grupo mostra o total gasto e a parte de cada participante no rateio.
+- **Simplificar dívidas** é essencial e é uma chave do grupo, ligada por padrão. Qualquer membro pode mudá-la, como o rateio.
+  - Ligada: aparecem direto as transferências simplificadas. A memória de cálculo fica num link de detalhamento, sem aparecer de cara.
+  - Desligada: cada participante vê quanto deve a cada pessoa que pagou despesas, sem compensar valores entre terceiros.
+
+### Acerto de contas
+
+- O app não movimenta dinheiro e não se integra a nenhum meio de pagamento.
+- Ao ver um saldo a pagar, a pessoa tem um botão para **copiar a chave Pix** de quem recebe. Não há QR Code.
+- **Registrar pagamento:** qualquer membro registra no grupo que um valor foi pago, e o pagamento entra no cálculo dos saldos.
+  - Um pagamento tem **pago por**, **recebido por** e **valor**. Quem paga e quem recebe são sempre participantes do rateio.
+  - O "pago por" segue a mesma regra das despesas: vem preenchido com quem está registrando, se essa pessoa participa do rateio. Se não participa, vem em branco, e ela escolhe um participante.
+  - Ao lado de cada transferência que o saldo sugere, um botão "registrar pagamento" abre o formulário já preenchido com quem paga, quem recebe e o valor. A pessoa pode ajustar antes de salvar.
+  - Qualquer membro pode desfazer um pagamento registrado.
+
+### Feed
+
+- O grupo tem uma guia de **feed**, alimentada por um histórico de eventos. Ela também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas, desfaz pagamentos e muda o rateio.
+- Não é um versionamento dos dados: é a lista do que aconteceu no grupo e de quem fez. Por exemplo: membro entrou, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, e pagamento registrado ou desfeito.
+
+### Plataforma
+
+- App web pensado primeiro para o celular e instalável como PWA.
+
+## Fora do escopo
+
+Decidido pelo usuário: nada disto entra no app, nem depois.
+
+- Despesas entre amigos fora de um grupo.
+- Qualquer conceito de débito avulso.
+- Divisão igual, por valor ou por porcentagem, divisão escolhida em cada despesa e divisões padrão salvas.
+- Total geral na tela inicial.
+- Despesas recorrentes.
+- Modo off-line.
+- Categorias de despesa.
+- Outros idiomas.
+- Outras moedas e conversão de moeda.
+- QR Code do Pix e qualquer integração de pagamento.
+- Recibos, seja a foto, seja a leitura automática.
+- Itemização (dividir uma conta item por item).
+- Gráficos.
+- Pesquisa de despesas.
+- Importação de transações bancárias.
+- Anúncios e planos pagos.
+
+## Origem
+
+O escopo partiu dos 24 recursos listados na página inicial de splitwise.com (14 gratuitos e 10 Pro), lidos em 2026-12-16.
+Entraram, adaptados: grupos, divisão por partes (só cotas, e só no grupo), saldos, simplificar dívidas, gastos totais, sincronização (por ser um app web), despesas sem limite e o acerto de contas (só o registro do pagamento, com a chave Pix). O resto está em "Fora do escopo".

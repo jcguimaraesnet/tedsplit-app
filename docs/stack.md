@@ -5,8 +5,9 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 
 ## Caso piloto
 
-- Divisão de despesas de viagens entre famílias.
+- Grupos de qualquer tipo (viagem, evento, festa). O piloto é um réveillon.
 - O celular é o acesso principal.
+- O escopo das funcionalidades está em `docs/funcionalidades.md`.
 
 ## Stack
 
@@ -19,7 +20,7 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 | Membros | Todo membro tem conta. **Não há membros só com nome** (recusado pelo usuário) |
 | E-mail | **Resend**, para verificação do endereço e "esqueci a senha". As alternativas descartadas estão em `docs/infraestrutura.md` |
 | Interface | Tailwind + shadcn/ui, pensado primeiro para o celular e instalável como PWA |
-| Validação e formulários | Zod em tudo. React Hook Form só no formulário de despesa; `useActionState` nos outros |
+| Validação e formulários | Zod em tudo. React Hook Form só no formulário de rateio do grupo (uma linha de cotas por membro); `useActionState` nos outros, inclusive o de despesa (descrição, valor, data e "pago por") |
 | Testes | Vitest com fast-check, para as invariantes de dinheiro. Playwright entrando por e-mail e senha com usuários do seed, sem passar pelo OAuth do Google |
 | Ferramentas | pnpm, Biome e Node LTS |
 
@@ -38,8 +39,3 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 - **Membros só com nome:** recusado pelo usuário.
 - **Next em container no dia a dia, ou devcontainer:** ver "Desenvolvimento local".
 
-## Pendente: funcionalidades (a discutir)
-
-- A divisão é entre pessoas ou entre famílias? No piloto, o saldo que importa costuma ser entre famílias, e as crianças não têm conta.
-- Haverá despesas em moeda estrangeira?
-- O app precisa funcionar sem internet?
