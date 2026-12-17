@@ -18,7 +18,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 - Como o mesmo pessoal se junta em vários eventos ao longo do ano, ninguém convida para cada grupo: cada pessoa tem uma lista de **amigos** e adiciona amigos aos grupos.
 - A amizade é mútua e não tem outro estado: ou as duas pessoas são amigas, ou não são. Não existe desfazer amizade.
-- **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). O link não muda: a tela Amigos mostra o link por extenso, para a pessoa ver o que está mandando, e o botão "Copiar meu link". Não há "Gerar link novo" (tirado pelo usuário em 2026-12-17, por ser desnecessário).
+- **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). O link não muda: a tela Amigos mostra o link por extenso, para a pessoa ver o que está mandando, e o botão "Copiar meu link". Não há "Gerar link novo" (tirado pelo usuário em 2026-12-17, por ser desnecessário). O usuário decidiu manter assim mesmo sabendo que um link vazado não pode ser invalidado: quem tiver o link pode virar amigo, e amigos podem adicionar a pessoa a grupos onde ela fica visível com nome e chave Pix.
 - Quem abre o link e já tem conta vê o convite e toca em "Aceitar amizade de Ana". Quem não tem conta faz o cadastro normal (Google ou e-mail e senha) e já termina amigo de quem mandou o link.
 - **Amigos pelo grupo:** quem entra num grupo vira amigo de todos os membros dele.
 - A tela **Amigos** abre pela barra de navegação. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
