@@ -34,7 +34,7 @@ export function MainNav({
       )}
       <nav
         aria-label="Navegação principal"
-        className="grid grid-cols-4 border-t border-rule bg-paper/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur"
+        className="grid grid-cols-4 gap-1 border-t border-rule bg-paper/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur"
       >
         <NavItem
           href="/"
@@ -81,7 +81,8 @@ function NavItem({
       href={href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.8125rem] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+        // The hover fills the whole button, a rounded square.
+        "group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.8125rem] outline-none transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50",
         current ? "font-bold text-ink" : "text-pencil hover:text-ink",
       )}
     >
@@ -89,9 +90,9 @@ function NavItem({
         aria-hidden
         className={cn(
           "flex h-[1.875rem] w-14 items-center justify-center rounded-full transition-colors",
-          current
-            ? "bg-secondary group-hover:bg-rule"
-            : "group-hover:bg-secondary",
+          // The pill marks the current screen; on hover it darkens so it
+          // still shows over the button's background.
+          current && "bg-secondary group-hover:bg-rule",
         )}
       >
         {icon}
