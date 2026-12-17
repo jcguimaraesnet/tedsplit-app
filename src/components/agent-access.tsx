@@ -62,9 +62,11 @@ export function AgentAccess({
   return (
     <div className="flex flex-col gap-8 px-4 py-6">
       <p className="text-graphite">
-        Um agente de IA, como um assistente no WhatsApp, pode consultar os seus
-        grupos ativos pelo MCP do Ted Split: saldos, quem paga quem, chaves Pix
-        e as últimas despesas. Ele só lê: não lança nem muda nada.
+        Um agente de IA, como um assistente no WhatsApp, pode usar os seus
+        grupos ativos pelo MCP do Ted Split. Ele consulta saldos, quem paga
+        quem, chaves Pix e as últimas despesas, e também lança despesas e
+        registra pagamentos em seu nome, depois de confirmar com você. Ele não
+        edita nem exclui nada.
       </p>
 
       <section aria-labelledby="endpoint-title" className="flex flex-col gap-3">
@@ -185,8 +187,8 @@ export function AgentAccess({
         )}
 
         <p className="text-sm text-pencil">
-          Quem tiver o token vê o mesmo que você nos seus grupos ativos. Se ele
-          vazar, gere outro ou revogue.
+          Quem tiver o token vê os seus grupos ativos e lança despesas e
+          pagamentos em seu nome. Se ele vazar, gere outro ou revogue.
         </p>
       </section>
     </div>

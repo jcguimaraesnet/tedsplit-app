@@ -151,7 +151,8 @@ export function ProfileForm({
                 Acesso para agentes
               </span>
               <span className="block text-sm text-pencil">
-                Deixe um agente de IA consultar os seus grupos ativos pelo MCP.
+                Deixe um agente de IA consultar os seus grupos e lançar despesas
+                e pagamentos pelo MCP.
               </span>
             </span>
             <ChevronRight aria-hidden className="size-5 text-pencil" />

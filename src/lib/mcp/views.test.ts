@@ -95,7 +95,9 @@ describe("MCP views", () => {
     ]);
     expect(detail.transfers).toEqual([
       {
+        fromId: "bia",
         from: "Bia",
+        toId: "ana",
         to: "Ana",
         amountCents: 3000,
         amount: "R$ 30,00",

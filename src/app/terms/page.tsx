@@ -26,8 +26,9 @@ export default function Terms() {
         <LegalList>
           <li>Use o seu nome e uma chave Pix que seja sua.</li>
           <li>
-            Cuide da sua senha: o que for feito com a sua conta é
-            responsabilidade sua.
+            Cuide da sua senha e do seu token de acesso para agentes: o que for
+            feito com a sua conta, inclusive por um agente, é responsabilidade
+            sua.
           </li>
           <li>Adicione a um grupo só quem concorda em participar dele.</li>
         </LegalList>

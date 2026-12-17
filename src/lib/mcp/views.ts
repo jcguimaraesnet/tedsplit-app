@@ -5,11 +5,12 @@ import type { Expense, Group, Payment, User } from "@/lib/domain/types";
 
 // What the MCP tools answer (src/lib/mcp/server.ts). Plain data for an agent:
 // field names in English, amounts in cents and also written the Brazilian way,
-// and short pt-BR phrases the agent can repeat to the person. Pix keys go out
-// (the person decided so); e-mails never do.
+// and short pt-BR phrases the agent can repeat to the person. Member ids go
+// out because add_expense and record_payment take them. Pix keys go out (the
+// person decided so); e-mails never do.
 
 /** Same as the app, with a plain space after R$, friendlier to agents. */
-const formatBRL = (cents: number) =>
+export const formatBRL = (cents: number) =>
   formatWithNbsp(cents).replace(/\u00a0/g, " ");
 
 export const RECENT_EXPENSES = 20;
@@ -77,6 +78,7 @@ export function groupDetail(data: GroupData, meId: string) {
     simplifyDebts: group.simplifyDebts,
     totalShares: summary.totalShares,
     members: group.members.map((m) => ({
+      id: m.userId,
       name: name(m.userId),
       isYou: m.userId === meId,
       role: m.role === "participant" ? "participa" : "só acompanha",
@@ -84,13 +86,16 @@ export function groupDetail(data: GroupData, meId: string) {
       pixKey: users[m.userId]?.pixKey || null,
     })),
     balances: summary.rows.map((r) => ({
+      id: r.userId,
       name: name(r.userId),
       isYou: r.userId === meId,
       balanceCents: r.balanceCents,
       balance: balanceText(r.balanceCents, name(r.userId)),
     })),
     transfers: transfers.map((t) => ({
+      fromId: t.from,
       from: name(t.from),
+      toId: t.to,
       to: name(t.to),
       amountCents: t.amountCents,
       amount: formatBRL(t.amountCents),

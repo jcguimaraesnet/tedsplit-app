@@ -95,13 +95,17 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 ### Acesso para agentes (MCP)
 
-- O app tem um **MCP só de leitura** em `https://tedsplit.app/api/mcp`, para agentes de IA, como o Hermes do usuário no WhatsApp. Pedido pelo usuário em 2026-12-17.
+- O app tem um **MCP** em `https://tedsplit.app/api/mcp`, para agentes de IA, como o Hermes do usuário no WhatsApp. Pedido pelo usuário em 2026-12-17: primeiro só para consulta e, no mesmo dia, também para lançar despesas e registrar pagamentos.
 - **Token:** cada pessoa gera o seu em "Sua conta" → "Acesso para agentes". É um por conta e aparece uma vez só, na hora em que é gerado. "Gerar outro token" troca o atual, e "Revogar token" apaga. A tela mostra quando o token foi criado e usado pela última vez.
 - O agente manda o token no cabeçalho `Authorization: Bearer`. Sem um token válido, o MCP responde 401. Ele fica aberto pela internet, protegido só pelo token (decisão do usuário).
 - **Ferramentas:**
   - `list_groups`: os grupos ativos da pessoa, com o total gasto e o saldo dela em cada um;
-  - `get_group`: um grupo ativo, com os membros (cotas e chaves Pix), os saldos de todos, quem paga quem (com a chave Pix de quem recebe), as últimas 20 despesas e os últimos 10 pagamentos.
-- Só entram os grupos **ativos** (não arquivados) de que a pessoa é membro. O MCP não lança nem muda nada, e e-mails nunca saem por ele. As chaves Pix saem, por decisão do usuário.
+  - `get_group`: um grupo ativo, com os membros (id, cotas e chaves Pix), os saldos de todos, quem paga quem (com a chave Pix de quem recebe), as últimas 20 despesas e os últimos 10 pagamentos;
+  - `add_expense`: lança uma despesa, como "Lançar despesa" no app. Recebe o grupo, a descrição, o valor em centavos, quem pagou (id de um membro que participa do rateio) e a data (sem data, vale o dia de hoje em Brasília);
+  - `record_payment`: registra um pagamento já feito, como "Registrar pagamento" no app. Recebe o grupo, quem pagou, quem recebeu (os dois participam do rateio e são pessoas diferentes), o valor em centavos e se avisa quem recebeu (sim, por padrão).
+- **Regras das duas operações:** as mesmas do app (`src/lib/ledger.ts`), só nos grupos ativos de que a pessoa é membro. O rateio é sempre o do grupo. No feed, aparecem como feitas pela pessoa dona do token, igual ao app. O aviso de pagamento segue o app: vai para quem recebeu, a não ser que seja a própria pessoa.
+- **Confirmação:** a documentação das ferramentas manda o agente repetir o que vai gravar (grupo, valor, quem pagou e data, ou quem pagou a quem) e só gravar depois do "sim" da pessoa. Decisão do usuário. O app não tem como obrigar.
+- O MCP não edita nem exclui nada: erros se corrigem no app. E-mails nunca saem por ele; as chaves Pix saem, por decisão do usuário.
 
 ### Feed
 

@@ -81,7 +81,8 @@ export default function Privacy() {
           <li>Quem recebe o seu link de amizade vê o seu nome.</li>
           <li>
             Um agente com o seu token de acesso vê o mesmo que você nos seus
-            grupos ativos, inclusive as chaves Pix, e não consegue mudar nada.
+            grupos ativos, inclusive as chaves Pix, e pode lançar despesas e
+            registrar pagamentos em seu nome. Ele não edita nem exclui nada.
           </li>
           <li>O seu e-mail não aparece para ninguém.</li>
         </LegalList>

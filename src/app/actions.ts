@@ -8,10 +8,16 @@ import { z } from "zod";
 import { auth, googleEnabled } from "@/lib/auth";
 import { AVATAR_IDS, GROUP_AVATAR_IDS } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
-import { formatBRL, parseBRL } from "@/lib/domain/money";
+import { formatBRL } from "@/lib/domain/money";
 import { computeBalances, groupTransfers } from "@/lib/domain/split";
 import type { Group } from "@/lib/domain/types";
 import { firstName, todayInBrasilia } from "@/lib/format";
+import {
+  amountText,
+  expenseSchema,
+  notifyPaymentRecorded,
+  paymentSchema,
+} from "@/lib/ledger";
 import { isPushEndpoint, notifyUser } from "@/lib/notify";
 
 // Validation messages are user-facing, so they are in pt-BR.
@@ -53,24 +59,6 @@ async function requireActiveGroup(
   if (membership.group.archivedAt) return { archived: true };
   return membership;
 }
-
-function isParticipant(group: Group, userId: string) {
-  return group.members.some(
-    (m) => m.userId === userId && m.role === "participant",
-  );
-}
-
-const amountField = z.string().transform((text, ctx) => {
-  const cents = parseBRL(text);
-  if (cents === null || cents <= 0) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Digite um valor maior que zero, como 120,50.",
-    });
-    return z.NEVER;
-  }
-  return cents;
-});
 
 // ---------- Account ----------
 
@@ -429,34 +417,6 @@ export async function saveSplit(
 
 // ---------- Expenses ----------
 
-function participantField(
-  group: Group,
-  emptyMessage: string,
-  notParticipantMessage: string,
-) {
-  return z
-    .string(emptyMessage)
-    .min(1, emptyMessage)
-    .refine((id) => isParticipant(group, id), notParticipantMessage);
-}
-
-function expenseSchema(group: Group) {
-  return z.object({
-    description: z
-      .string()
-      .trim()
-      .min(2, "Descreva a despesa, como “Mercado da ceia”.")
-      .max(80, "Use até 80 caracteres."),
-    amount: amountField,
-    date: z.iso.date("Escolha a data da despesa."),
-    paidBy: participantField(
-      group,
-      "Escolha quem pagou.",
-      "Quem pagou precisa participar do rateio.",
-    ),
-  });
-}
-
 export async function addExpense(
   groupId: string,
   _: FormState,
@@ -465,7 +425,9 @@ export async function addExpense(
   const active = await requireActiveGroup(groupId);
   if ("archived" in active) return { message: ARCHIVED_MESSAGE };
   const { group, userId } = active;
-  const r = expenseSchema(group).safeParse(Object.fromEntries(form));
+  const r = expenseSchema(group, amountText).safeParse(
+    Object.fromEntries(form),
+  );
   if (!r.success) return { errors: fieldErrors(r.error) };
   const { amount, ...rest } = r.data;
   await repo.addExpense(groupId, userId, { ...rest, amountCents: amount });
@@ -482,7 +444,9 @@ export async function editExpense(
   const active = await requireActiveGroup(groupId);
   if ("archived" in active) return { message: ARCHIVED_MESSAGE };
   const { group, userId } = active;
-  const r = expenseSchema(group).safeParse(Object.fromEntries(form));
+  const r = expenseSchema(group, amountText).safeParse(
+    Object.fromEntries(form),
+  );
   if (!r.success) return { errors: fieldErrors(r.error) };
   const { amount, ...rest } = r.data;
   try {
@@ -515,27 +479,6 @@ export async function deleteExpense(
 
 // ---------- Payments ----------
 
-function paymentSchema(group: Group) {
-  return z
-    .object({
-      paidBy: participantField(
-        group,
-        "Escolha quem pagou.",
-        "Quem pagou precisa participar do rateio.",
-      ),
-      paidTo: participantField(
-        group,
-        "Escolha quem recebeu.",
-        "Quem recebeu precisa participar do rateio.",
-      ),
-      amount: amountField,
-    })
-    .refine((d) => d.paidBy !== d.paidTo, {
-      path: ["paidTo"],
-      message: "Quem paga e quem recebe precisam ser pessoas diferentes.",
-    });
-}
-
 export async function recordPayment(
   groupId: string,
   _: FormState,
@@ -544,7 +487,9 @@ export async function recordPayment(
   const active = await requireActiveGroup(groupId);
   if ("archived" in active) return { message: ARCHIVED_MESSAGE };
   const { group, userId } = active;
-  const r = paymentSchema(group).safeParse(Object.fromEntries(form));
+  const r = paymentSchema(group, amountText).safeParse(
+    Object.fromEntries(form),
+  );
   if (!r.success) return { errors: fieldErrors(r.error) };
   const { paidBy, paidTo, amount } = r.data;
   await repo.recordPayment(groupId, userId, {
@@ -553,16 +498,11 @@ export async function recordPayment(
     amountCents: amount,
   });
   // The form offers to notify who received, checked by default.
-  if (form.get("notifyPayee") === "on" && paidTo !== userId) {
-    const users = await repo.usersById([userId, paidBy]);
-    const name = (id: string) => firstName(users[id]?.name ?? "");
-    notifyUser(paidTo, {
-      title: "Pagamento registrado",
-      body:
-        paidBy === userId
-          ? `${name(userId)} registrou que te pagou ${formatBRL(amount)} em “${group.name}”.`
-          : `${name(userId)} registrou que ${name(paidBy)} te pagou ${formatBRL(amount)} em “${group.name}”.`,
-      url: `/groups/${groupId}/payments`,
+  if (form.get("notifyPayee") === "on") {
+    await notifyPaymentRecorded(group, userId, {
+      paidBy,
+      paidTo,
+      amountCents: amount,
     });
   }
   revalidatePath(`/groups/${groupId}`, "layout");
@@ -578,7 +518,9 @@ export async function editPayment(
   const active = await requireActiveGroup(groupId);
   if ("archived" in active) return { message: ARCHIVED_MESSAGE };
   const { group, userId } = active;
-  const r = paymentSchema(group).safeParse(Object.fromEntries(form));
+  const r = paymentSchema(group, amountText).safeParse(
+    Object.fromEntries(form),
+  );
   if (!r.success) return { errors: fieldErrors(r.error) };
   try {
     await repo.editPayment(groupId, paymentId, userId, {
@@ -736,7 +678,7 @@ export async function deletePushSubscription(
   return { ok: true };
 }
 
-// ---------- Agent access (MCP, read only) ----------
+// ---------- Agent access (MCP) ----------
 
 /** Creates the person's agent token (replacing the old one) and returns it, the one time it can be shown. */
 export async function generateAgentToken(): Promise<{

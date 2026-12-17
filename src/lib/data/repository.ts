@@ -685,7 +685,7 @@ export async function pushSubscriptionsOf(userId: string): Promise<PushKeys[]> {
     .where(eq(s.pushSubscriptions.userId, userId));
 }
 
-// ---------- Agent access (MCP, read only) ----------
+// ---------- Agent access (MCP) ----------
 
 const hashAgentToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");

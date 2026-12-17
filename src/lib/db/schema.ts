@@ -277,7 +277,7 @@ export const pushSubscriptions = pgTable(
 );
 
 /**
- * The person's token for agents (MCP, read only): one per person. Only its
+ * The person's token for agents (MCP): one per person. Only its
  * SHA-256 is stored; the token itself is shown once, when it is created.
  */
 export const agentTokens = pgTable("agent_tokens", {
