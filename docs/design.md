@@ -67,11 +67,14 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 ## Layout
 
 - Uma coluna de até 30 rem, centralizada. No celular, ela ocupa a tela toda; em telas largas, fica sobre o fundo.
+- **Exceção: a abertura.** Em telas de computador (a partir de 1024 px), ela ocupa a janela inteira em duas colunas: à esquerda o Ted, a régua, a frase e os botões; à direita a conversa de exemplo. No celular e no tablet, segue a coluna, como o resto do app.
+- O logo das telas "Entrar" e "Criar conta" leva de volta à abertura.
 - Texto alinhado à esquerda e valores à direita.
 - Na tela inicial e nas abas do grupo, o conteúdo fica em **cartões** brancos de cantos bem arredondados (24 px), com sombra leve, sobre a mesa. Dentro de um cartão, as linhas continuam separadas pela pauta.
 - As telas de formulário (lançar despesa, rateio, conta) continuam em papel, sem cartões.
 - A ação principal de cada tela fica numa barra fixa embaixo, ao alcance do polegar.
-- **Só a tela inicial** tem a barra de navegação embaixo: Grupos, Feed, Amigos e Conta (com o avatar da pessoa). "Criar grupo" flutua acima dela, à direita. Dentro do grupo, a barra fixa é a de "Lançar despesa".
+- As quatro telas principais têm a mesma barra de navegação embaixo: Grupos (a tela inicial), Feed, Amigos e Conta (com o avatar da pessoa). Elas não têm seta de voltar. Na tela inicial, "Criar grupo" flutua acima da barra, à direita. Dentro do grupo e nos formulários não há barra de navegação: no grupo, a barra fixa é a de "Lançar despesa".
+- Na tela "Sua conta", o botão "Salvar dados" fica logo abaixo dos campos que ele salva. Os avisos, o acesso para agentes e a privacidade vêm depois e valem sem salvar.
 - As abas do grupo (Despesas, Pagamentos e Saldos) são um seletor em pílula: a aba aberta fica num botão branco.
 - Cada grupo da tela inicial mostra o padrão "6 pessoas · 2 cotas", com as cotas de quem está vendo (0 para quem só acompanha).
 - Alvos de toque com pelo menos 44 px de altura.

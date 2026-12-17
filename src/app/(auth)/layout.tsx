@@ -22,7 +22,13 @@ export default async function AuthLayout({
   if (await getSession()) redirect("/");
   return (
     <main className="flex flex-1 flex-col px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-10">
-      <TedLogo size="lg" />
+      <Link
+        href="/start"
+        aria-label="Ted Split, voltar para a abertura"
+        className="self-start rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <TedLogo size="lg" />
+      </Link>
       <h1 className="mt-10 text-[2.1rem] leading-[1.1] font-bold text-ink">
         O grupo combina, e o Ted divide a conta e lembra quem deve.
       </h1>

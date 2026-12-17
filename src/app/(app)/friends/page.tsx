@@ -1,9 +1,10 @@
 import { Avatar } from "@/components/avatar";
 import { FriendLinkActions } from "@/components/friend-forms";
 import { SectionTitle, TopBar } from "@/components/layout-parts";
+import { MainNav } from "@/components/main-nav";
 import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
-import { colorOfUser } from "@/lib/format";
+import { colorOfUser, PERSON_COLORS } from "@/lib/format";
 
 export const metadata = { title: "Amigos" };
 
@@ -13,7 +14,7 @@ export default async function Friends() {
 
   return (
     <>
-      <TopBar title="Amigos" backHref="/" />
+      <TopBar title="Amigos" />
       <section aria-labelledby="link-title" className="px-4 pt-6">
         <h2 id="link-title" className="text-lg font-bold text-ink">
           Seu link de amizade
@@ -58,6 +59,12 @@ export default async function Friends() {
           </p>
         )}
       </section>
+      <MainNav
+        current="friends"
+        name={me.name}
+        color={PERSON_COLORS[0]}
+        emoji={avatarEmoji(me.avatar)}
+      />
     </>
   );
 }

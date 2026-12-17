@@ -1,7 +1,7 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { GroupAvatar } from "@/components/group-avatar";
-import { HomeBottomBar } from "@/components/home-bottom-bar";
+import { MainNav } from "@/components/main-nav";
 import { SplitBar } from "@/components/split-bar";
 import { TedLogo } from "@/components/ted-logo";
 import { avatarEmoji } from "@/lib/avatars";
@@ -102,10 +102,20 @@ export default async function Home() {
         )}
       </main>
 
-      <HomeBottomBar
+      <MainNav
+        current="groups"
         name={me.name}
         color={PERSON_COLORS[0]}
         emoji={avatarEmoji(me.avatar)}
+        action={
+          <Link
+            href="/groups/new"
+            className="inline-flex h-14 items-center gap-2 rounded-full bg-ink pr-6 pl-5 text-[1.0625rem] font-bold text-primary-foreground shadow-lift outline-none transition-colors hover:bg-ink/90 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+          >
+            <Plus aria-hidden className="size-5" />
+            Criar grupo
+          </Link>
+        }
       />
     </div>
   );

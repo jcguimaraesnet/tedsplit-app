@@ -21,7 +21,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - **Link de amizade:** cada pessoa tem um link pessoal, que pode ser usado várias vezes (por exemplo, mandado no grupo da família). Gerar um link novo faz o antigo parar de funcionar; os amigos que já existem continuam.
 - Quem abre o link e já tem conta vê o convite e toca em "Aceitar amizade de Ana". Quem não tem conta faz o cadastro normal (Google ou e-mail e senha) e já termina amigo de quem mandou o link.
 - **Amigos pelo grupo:** quem entra num grupo vira amigo de todos os membros dele.
-- A tela **Amigos** abre pela barra de navegação da tela inicial. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
+- A tela **Amigos** abre pela barra de navegação. Ela tem o link de amizade (copiar e gerar novo) e a lista de amigos.
 
 ### Grupos
 
@@ -109,7 +109,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 ### Feed
 
-- O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pela barra de navegação da tela inicial.
+- O **feed** é um só, com os eventos de todos os grupos da pessoa, do mais novo para o mais antigo. Cada evento mostra o grupo de onde veio. Ele não fica dentro do grupo: abre pela barra de navegação.
 - É alimentado por um histórico de eventos e também serve para eventuais auditorias, o que importa porque qualquer membro edita e exclui despesas e pagamentos, muda o rateio e exclui ou arquiva o grupo.
 - Não é um versionamento dos dados: é a lista do que aconteceu e de quem fez. Por exemplo: membro adicionado, rateio alterado, simplificação ligada ou desligada, despesa lançada, editada ou excluída, pagamento registrado, editado ou excluído, e grupo arquivado, desarquivado ou excluído.
 - **Nenhum evento é apagado.** Excluir uma despesa ou um grupo não remove os eventos correspondentes. Os eventos de um grupo excluído continuam visíveis para quem era membro dele, marcados como "(excluído)".

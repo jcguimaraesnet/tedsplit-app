@@ -1,7 +1,10 @@
 import { signOut } from "@/app/actions";
 import { TopBar } from "@/components/layout-parts";
+import { MainNav } from "@/components/main-nav";
 import { ProfileForm } from "@/components/simple-forms";
+import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
+import { PERSON_COLORS } from "@/lib/format";
 import { vapidPublicKey } from "@/lib/notify";
 
 export const metadata = { title: "Sua conta" };
@@ -12,7 +15,6 @@ export default async function Account() {
     <>
       <TopBar
         title="Sua conta"
-        backHref="/"
         right={
           <form action={signOut}>
             <button
@@ -32,6 +34,12 @@ export default async function Account() {
           avatar: me.avatar ?? null,
         }}
         vapidKey={vapidPublicKey}
+      />
+      <MainNav
+        current="account"
+        name={me.name}
+        color={PERSON_COLORS[0]}
+        emoji={avatarEmoji(me.avatar)}
       />
     </>
   );

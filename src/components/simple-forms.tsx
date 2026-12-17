@@ -96,9 +96,15 @@ export function ProfileForm({
       router.replace("/");
     }
   }, [state, router]);
+  // The save button sits right under the fields it saves. The settings below
+  // it (notices, agents, privacy) take effect on their own.
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col" noValidate>
-      <div className="flex flex-col gap-6 px-4 py-6">
+    <div className="flex flex-col pb-8">
+      <form
+        onSubmit={onSubmit}
+        className="flex flex-col gap-6 px-4 pt-6"
+        noValidate
+      >
         <Field id="name" label="Nome" error={errors.name}>
           <Input
             {...a11yProps("name", errors.name)}
@@ -138,9 +144,12 @@ export function ProfileForm({
             autoComplete="off"
           />
         </Field>
-        <div className="border-t border-rule pt-5">
-          <NotificationsSwitch vapidKey={vapidKey} />
-        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending ? "Salvando…" : "Salvar dados"}
+        </Button>
+      </form>
+      <div className="mx-4 mt-8 flex flex-col gap-5 border-t border-rule pt-5">
+        <NotificationsSwitch vapidKey={vapidKey} />
         <div className="border-t border-rule pt-5">
           <Link
             href="/account/agent-access"
@@ -167,12 +176,7 @@ export function ProfileForm({
           </Link>
         </p>
       </div>
-      <ActionBar>
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
-          {pending ? "Salvando…" : "Salvar dados"}
-        </Button>
-      </ActionBar>
-    </form>
+    </div>
   );
 }
 

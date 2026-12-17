@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { TopBar } from "@/components/layout-parts";
+import { MainNav } from "@/components/main-nav";
 import { describeActivity } from "@/lib/activity-text";
 import { avatarEmoji } from "@/lib/avatars";
 import * as repo from "@/lib/data/repository";
@@ -27,7 +28,7 @@ export default async function Feed() {
 
   return (
     <>
-      <TopBar title="Feed" backHref="/" />
+      <TopBar title="Feed" />
       <main className="flex-1 pb-8">
         {entries.length === 0 ? (
           <p className="px-4 py-8 text-graphite">
@@ -84,6 +85,12 @@ export default async function Feed() {
           </ol>
         )}
       </main>
+      <MainNav
+        current="feed"
+        name={me.name}
+        color={PERSON_COLORS[0]}
+        emoji={avatarEmoji(me.avatar)}
+      />
     </>
   );
 }

@@ -9,6 +9,14 @@ test("sem sessão, o app abre na tela de abertura", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
+test("o logo de Entrar volta para a abertura", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page
+    .getByRole("link", { name: "Ted Split, voltar para a abertura" })
+    .click();
+  await expect(page).toHaveURL(/\/start$/);
+});
+
 test("privacidade e termos abrem sem sessão", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByRole("link", { name: "política de privacidade" }).click();
