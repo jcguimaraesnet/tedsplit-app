@@ -20,7 +20,7 @@ A infraestrutura (onde o app roda, build, deploy, DNS, backup e segredos) está 
 | Membros | Todo membro tem conta. **Não há membros só com nome** (recusado pelo usuário) |
 | E-mail | **Resend**, para verificação do endereço e "esqueci a senha". As alternativas descartadas estão em `docs/infraestrutura.md` |
 | Interface | Tailwind + shadcn/ui, pensado primeiro para o celular e instalável como PWA |
-| Avisos no celular | **Web Push**, o padrão dos navegadores: service worker do PWA, chaves VAPID e a biblioteca `web-push`, com as inscrições dos aparelhos no Postgres. Os servidores de push do Google, da Apple e da Mozilla entregam de graça, sem conta nem serviço novo. No iPhone, só com o app na tela de início. O protótipo só registra em log (`src/lib/notify.ts`) |
+| Avisos no celular | **Web Push**, o padrão dos navegadores: service worker do PWA, chaves VAPID e a biblioteca `web-push`, com as inscrições dos aparelhos no Postgres. Os servidores de push do Google, da Apple e da Mozilla entregam de graça, sem conta nem serviço novo. No iPhone, só com o app na tela de início. Sem as chaves VAPID, o envio só fica no log (`src/lib/notify.ts`) |
 | Validação e formulários | Zod em tudo. React Hook Form só no formulário de rateio do grupo (uma linha de cotas por membro); `useActionState` nos outros, inclusive o de despesa (descrição, valor, data e "pago por") |
 | Testes | Vitest com fast-check, para as invariantes de dinheiro. Playwright entrando por e-mail e senha com usuários do seed, sem passar pelo OAuth do Google |
 | Ferramentas | pnpm, Biome e Node LTS |

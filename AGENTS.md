@@ -5,7 +5,7 @@ App de divisão de despesas para família e amigos, em `https://tedsplit.app`. O
 O repo é público no GitHub, em `https://github.com/jcguimaraesnet/tedsplit-app`, com a branch `main`.
 
 Desde 2026-12-17, o app está **no ar em `https://tedsplit.app`**, com Postgres, login de verdade (e-mail e senha; Google quando houver credenciais) e deploy automático a cada push na `main` que passa no CI.
-Ainda faltam, porque dependem de conta do usuário: as credenciais do Google, a cópia do backup para o R2 e o monitor externo. Ver `docs/infraestrutura.md`.
+Ainda faltam, porque dependem de conta do usuário: a cópia do backup para o R2 e o monitor externo. Ver `docs/infraestrutura.md`.
 
 ## Documentação
 

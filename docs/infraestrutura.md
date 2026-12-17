@@ -1,7 +1,7 @@
 # Infraestrutura
 
 Definições fechadas com o usuário em 2026-12-16 e **aplicadas em 2026-12-17**: o app está no ar em `https://tedsplit.app`.
-Ainda dependem do usuário: as credenciais do Google, a cópia do backup para o R2 e o monitor externo (ver "Pendências").
+Ainda dependem do usuário: a cópia do backup para o R2 e o monitor externo (ver "Pendências").
 
 Este arquivo tem só o que o app precisa saber, sem endereços, usuários pessoais, nomes de recursos ou segredos, porque o repo é público.
 Os detalhes do servidor ficam nas anotações privadas de infraestrutura do usuário, fora deste repo.
@@ -59,7 +59,7 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
 
 ## E-mail
 
-- **Contato:** `contato@tedsplit.app`, citado nas páginas de privacidade e de termos e no `VAPID_SUBJECT`. As mensagens são encaminhadas para o e-mail do usuário pelo Email Routing da Cloudflare, que põe registros MX e SPF no domínio raiz.
+- **Contato:** `contato@tedsplit.app`, citado nas páginas de privacidade e de termos e no `VAPID_SUBJECT`. As mensagens são encaminhadas para o e-mail do usuário pelo Email Routing da Cloudflare, que põe registros MX e SPF no domínio raiz. Ativo desde 2026-12-17.
 - **Resend**, para verificação do endereço e "esqueci a senha". Configurado em 2026-12-17: domínio `tedsplit.app`, região do Brasil, chave no ambiente `production` do GitHub, remetente `Ted Split <nao-responda@tedsplit.app>` (`EMAIL_FROM`, no `.env` do servidor).
 - Descartados:
   - o serviço de e-mail do provedor da VM: o Azure Communication Services Email não aceita clientes novos desde 2026-10-23 e será desligado em 2028-09-30;
@@ -68,12 +68,12 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
 
 ## Login com Google
 
-O usuário cria as credenciais no Google Cloud Console:
+No ar desde 2026-12-17. O usuário criou as credenciais no Google Cloud Console:
 
-- tela de consentimento externa, com os escopos `openid`, `email` e `profile`;
-- client OAuth do tipo "Aplicativo da Web", com estes redirects:
-  - `https://tedsplit.app/api/auth/callback/google`
-  - `http://localhost:3210/api/auth/callback/google` (o servidor de desenvolvimento deste Mac roda na 3210)
+- tela de consentimento externa, publicada ("In production"), com os escopos `openid`, `email` e `profile` e os links `https://tedsplit.app/privacy` e `https://tedsplit.app/terms`;
+- client OAuth "Ted Split produção", do tipo "Aplicativo da Web", só com o redirect `https://tedsplit.app/api/auth/callback/google`. As chaves ficam no ambiente `production` do GitHub.
+
+Para testar o Google no desenvolvimento, crie outro client, "Ted Split dev", com o redirect `http://localhost:3210/api/auth/callback/google` (o servidor de desenvolvimento roda na 3210), e ponha as chaves dele no `.env.local`. O client de produção não aceita o localhost.
 
 Como os escopos são só os básicos, a tela de consentimento pode ser publicada em produção sem a verificação de escopos.
 No modo Teste, só entram até 100 usuários cadastrados à mão.
@@ -107,8 +107,6 @@ O GitHub não devolve o valor de um segredo. Para ter o valor de novo, gere outr
 
 ## Pendências (dependem do usuário)
 
-- **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no ambiente `production` do GitHub (ver "Segredos"). Sem eles, o botão do Google não aparece.
 - **Backup fora do servidor:** bucket e token do Cloudflare R2. Quando entrar, a página `/privacy` precisa citar o R2 entre os serviços.
-- **E-mail de contato:** ativar o Email Routing da Cloudflare em `tedsplit.app`, com `contato@tedsplit.app` encaminhado para o e-mail do usuário, que confirma o encaminhamento pelo link que a Cloudflare manda.
 - **Monitor externo:** conta no UptimeRobot (ou parecido) apontando para `/api/health`.
 - Depois de mudar o `.env` do servidor, recriar o `web` (`docker compose up -d` em `/opt/tedsplit`).
