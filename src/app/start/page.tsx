@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { signInWithGoogle } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
 import { googleEnabled } from "@/lib/auth";
-import { PERSON_COLORS } from "@/lib/format";
+import { PERSON_COLORS, plural } from "@/lib/format";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import styles from "./opening.module.css";
@@ -12,8 +12,9 @@ import styles from "./opening.module.css";
 export const metadata = { title: { absolute: "Ted Split" } };
 
 /**
- * The opening screen, the first thing someone without a session sees: Ted, a
- * sample conversation with him, what the app is, and the ways in.
+ * The opening screen, the first thing someone without a session sees: Ted,
+ * a sample split, what the app is, a sample conversation with Ted, and the
+ * ways in.
  */
 export default async function Opening() {
   if (await getSession()) redirect("/");
@@ -35,20 +36,33 @@ export default async function Opening() {
       <main className="flex flex-1 flex-col items-center px-5 pt-3">
         <TedBadge />
 
+        <ExampleSplit />
+
+        <p
+          className={cn(
+            "relative z-10 mt-6 self-stretch px-1 text-[1.1875rem] leading-[1.2] font-extrabold tracking-[-0.01em] text-ink",
+            styles.rise,
+          )}
+          style={{ animationDelay: "2.2s" }}
+        >
+          Um app de rateio de contas para você conversar na{" "}
+          <span className={styles.highlight}>sua inteligência artificial.</span>
+        </p>
+
         <div
           role="img"
           aria-label="Conversa de exemplo: alguém lança o aluguel da casa, o Ted divide pelas 8 cotas do grupo e avisa Bárbara que ela deve R$ 600,00"
-          className="relative z-10 mt-6 flex w-full flex-col gap-2.5 rounded-[1.75rem] bg-paper p-4 shadow-card"
+          className="relative z-10 mt-4 flex w-full flex-col gap-2 rounded-3xl bg-paper p-3 shadow-card"
         >
           <Message
-            delay={0.6}
+            delay={2.6}
             avatar={
               <Avatar
                 name="Rafael"
                 color={PERSON_COLORS[0]}
                 emoji="🌊"
                 size="sm"
-                className="size-8"
+                className="size-[1.625rem] text-sm"
               />
             }
           >
@@ -57,41 +71,30 @@ export default async function Opening() {
 
           <div className="relative">
             <TypingDots />
-            <Message delay={2.3} fromTed>
+            <Message delay={4.1} fromTed>
               Registrado! Sua despesa foi dividida por 8 cotas.
             </Message>
           </div>
 
           <Message
-            delay={3.3}
+            delay={4.9}
             avatar={
               <Avatar
                 name="Bárbara"
                 color={PERSON_COLORS[5]}
                 size="sm"
-                className="size-8"
+                className="size-[1.625rem]"
               />
             }
           >
             E quanto estou devendo?
           </Message>
 
-          <Message delay={4.2} fromTed>
+          <Message delay={5.6} fromTed>
             Bárbara, você está devendo{" "}
             <b className="text-highlighter">R$ 600,00</b> no grupo.
           </Message>
         </div>
-
-        <p
-          className={cn(
-            "mt-7 self-stretch px-1 text-[1.4375rem] leading-[1.2] font-extrabold tracking-[-0.01em] text-ink",
-            styles.rise,
-          )}
-          style={{ animationDelay: "0.4s" }}
-        >
-          Um app de rateio de contas para você conversar na{" "}
-          <span className={styles.highlight}>sua inteligência artificial.</span>
-        </p>
       </main>
 
       <div
@@ -162,10 +165,70 @@ export default async function Opening() {
 const entryButton =
   "flex h-14 items-center justify-center gap-2.5 rounded-[1.125rem] text-[1.0625rem] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px";
 
+// The sample split under Ted: four people, eight shares.
+const example = [
+  { name: "Ana", shares: 2, color: PERSON_COLORS[0] },
+  { name: "Carlos", shares: 2, color: PERSON_COLORS[1] },
+  { name: "Rita", shares: 1, color: PERSON_COLORS[2] },
+  { name: "Paulo", shares: 3, color: PERSON_COLORS[4] },
+];
+
+/** The split bar, built segment by segment, with each one's shares below. */
+function ExampleSplit() {
+  return (
+    <div className="relative z-10 mt-6 w-full px-1">
+      <div
+        role="img"
+        aria-label={`Rateio de exemplo: ${example.map((p) => `${p.name}, ${plural(p.shares, "cota", "cotas")}`).join("; ")}`}
+        className="flex h-11 gap-1"
+      >
+        {example.map((p, i) => (
+          <span
+            key={p.name}
+            aria-hidden
+            className={cn(
+              "flex min-w-0 items-center overflow-hidden rounded-xl text-sm font-extrabold",
+              p.shares === 1 ? "px-1" : "px-2.5",
+              styles.grow,
+            )}
+            style={{
+              flexGrow: p.shares,
+              flexBasis: 0,
+              backgroundColor: p.color.background,
+              color: p.color.text,
+              animationDelay: `${1.1 + i * 0.15}s`,
+            }}
+          >
+            {p.name}
+          </span>
+        ))}
+      </div>
+      <div
+        aria-hidden
+        className={cn(
+          "mt-1.5 flex gap-1 text-[0.8125rem] whitespace-nowrap text-pencil",
+          styles.rise,
+        )}
+        style={{ animationDelay: "2s" }}
+      >
+        {example.map((p) => (
+          <span
+            key={p.name}
+            className={p.shares === 1 ? "" : "pl-0.5"}
+            style={{ flexGrow: p.shares, flexBasis: 0 }}
+          >
+            {plural(p.shares, "cota", "cotas")}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Ted on an ink disc, with ripples around him. */
 function TedBadge() {
   return (
-    <div className={cn("relative size-[8.25rem] shrink-0", styles.badge)}>
+    <div className={cn("relative size-24 shrink-0", styles.badge)}>
       {[0.6, 1.8, 3].map((delay) => (
         <span
           key={delay}
@@ -177,9 +240,9 @@ function TedBadge() {
           style={{ animationDelay: `${delay}s` }}
         />
       ))}
-      <div className="absolute inset-0 flex items-center justify-center rounded-full bg-ink shadow-[0_12px_28px_rgb(28_61_150/0.3)]">
+      <div className="absolute inset-0 flex items-center justify-center rounded-full bg-ink shadow-[0_10px_24px_rgb(28_61_150/0.3)]">
         <div className={styles.float}>
-          <TedFace animated className="w-[5.75rem]" />
+          <TedFace animated className="w-[4.25rem]" />
         </div>
       </div>
     </div>
@@ -252,8 +315,8 @@ function TedFace({
 
 function TedAvatar() {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink">
-      <TedFace className="w-[1.35rem]" />
+    <span className="flex size-[1.625rem] shrink-0 items-center justify-center rounded-full bg-ink">
+      <TedFace className="w-[1.1rem]" />
     </span>
   );
 }
@@ -278,7 +341,7 @@ function Message({
       {fromTed ? <TedAvatar /> : avatar}
       <p
         className={cn(
-          "max-w-[17rem] rounded-[1.125rem] rounded-bl-md px-3 py-2.5 text-[0.9375rem] leading-[1.35]",
+          "max-w-[16.25rem] rounded-2xl rounded-bl-[0.3rem] px-2.5 py-2 text-[0.84375rem] leading-[1.35]",
           fromTed ? "bg-ink text-primary-foreground" : "bg-desk text-graphite",
         )}
       >
@@ -294,14 +357,14 @@ function TypingDots() {
     <div
       aria-hidden
       className={cn(
-        "absolute top-0 left-10 flex h-[2.375rem] items-center gap-1.5 rounded-[1.125rem] rounded-bl-md bg-ink px-3.5",
+        "absolute top-0 left-[2.125rem] flex h-[2.125rem] items-center gap-1 rounded-2xl rounded-bl-[0.3rem] bg-ink px-3",
         styles.typing,
       )}
     >
       {[0, 0.15, 0.3].map((delay) => (
         <span
           key={delay}
-          className={cn("size-[0.4375rem] rounded-full bg-paper", styles.dot)}
+          className={cn("size-1.5 rounded-full bg-paper", styles.dot)}
           style={{ animationDelay: `${delay}s` }}
         />
       ))}

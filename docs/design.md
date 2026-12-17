@@ -28,7 +28,7 @@ O Ted é o agente de IA que o grupo do usuário já conhece no WhatsApp, então 
 - O componente fica em `src/components/ted-logo.tsx`: `TedMark` (só o robô) e `TedLogo` (o robô ao lado de "Ted Split"). O ícone do app (`src/app/icon.svg`) usa o mesmo desenho invertido: robô branco sobre fundo azul. As versões PNG, que o iPhone usa na tela de início e o Android no PWA, saem do mesmo desenho (`src/lib/robot-icon.tsx`): `apple-icon` (180 px) e `/pwa-icon/192`, `/512` e `/maskable`, este com mais margem para o recorte do Android.
 - O robô aparece só como marca: no cabeçalho da tela inicial, na entrada e no ícone. Não vira mascote espalhado pelas telas.
 - A **abertura** (`/start`, primeira tela de quem não tem sessão) é o único lugar onde o Ted aparece grande: branco, num disco azul-caneta, com a antena amarela. Ele cai uma vez ao abrir e depois segue flutuando, piscando e com a antena pulsando, com anéis que se espalham em volta.
-- Abaixo dele, uma conversa de exemplo com o Ted (só ilustração: o app não tem conversa), a frase "Um app de rateio de contas para você conversar na sua inteligência artificial." e um painel branco com "Entrar com Google", "Criar conta" e "Entrar com e-mail".
+- Abaixo dele, nesta ordem: a régua do rateio de exemplo (Ana, Carlos, Rita e Paulo, com as cotas embaixo), a frase "Um app de rateio de contas para você conversar na sua inteligência artificial.", uma conversa de exemplo com o Ted (só ilustração: o app não tem conversa) e um painel branco com "Entrar com Google", "Criar conta" e "Entrar com e-mail".
 
 ## Cores
 
@@ -97,7 +97,7 @@ A cor identifica a pessoa na régua e no avatar, e não tem outro significado.
 ## Movimento
 
 - Dois momentos orquestrados:
-  - na abertura, o Ted cai, as mensagens da conversa de exemplo entram uma a uma (com o Ted "digitando") e o marca-texto passa sob "sua inteligência artificial". Isso acontece uma vez, ao carregar; depois só o Ted segue se mexendo;
+  - na abertura, de cima para baixo: o Ted cai, a régua se monta faixa por faixa e mostra as cotas, a frase sobe, as mensagens da conversa de exemplo entram uma a uma (com o Ted "digitando") e o marca-texto passa sob "sua inteligência artificial". Isso acontece uma vez, ao carregar; depois só o Ted segue se mexendo;
   - o marca-texto preenche o cartão do seu saldo quando a aba Saldos abre.
 - A régua anima a largura das faixas quando as cotas mudam, como resposta à ação da pessoa.
 - Tudo respeita `prefers-reduced-motion`.
