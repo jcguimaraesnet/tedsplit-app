@@ -66,7 +66,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 ### Saldos e totais
 
-- O saldo é sempre **de um grupo**. Dentro do grupo, ele fica em Saldos. Na tela inicial, o cartão de cada grupo mostra quantas pessoas estão devendo e a sua parte: "2 pessoas devendo · Você deve R$ 500,00" ou "· Você tem a receber R$ 500,00". Sem dívidas, mostra "Tudo acertado"; sem despesas nem pagamentos, "Nenhuma despesa ainda". Decidido pelo usuário em 2026-12-17.
+- O saldo é sempre **de um grupo**. Dentro do grupo, ele fica em Saldos. Na tela inicial, o cartão de cada grupo mostra, numa linha, quantas pessoas estão devendo ("2 pessoas devendo"; sem dívidas, "Tudo acertado"; sem despesas nem pagamentos, "Nenhuma despesa ainda") e, na linha de baixo, a sua parte: "Você deve R$ 500,00", "Você tem a receber R$ 500,00", "Você está quite" ou "Você só acompanha". Decidido pelo usuário em 2026-12-17.
 - A tela inicial **não soma os grupos** num total geral, para não confundir.
 - O grupo mostra o total gasto e a parte de cada participante no rateio.
 - **Simplificar dívidas** é essencial e é uma chave do grupo, ligada por padrão. Qualquer membro pode mudá-la, como o rateio.

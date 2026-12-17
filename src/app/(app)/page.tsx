@@ -30,25 +30,16 @@ function groupStatus(
   return { debtors, cents, viewer };
 }
 
-/** Yours, in the design's colors: red pen for what you owe, highlighter for what you get. */
-function MyPart({ cents, viewer }: { cents: number; viewer: boolean }) {
-  if (cents < 0)
-    return (
-      <span className="font-bold whitespace-nowrap text-correction">
-        Você deve {formatBRL(-cents)}
-      </span>
-    );
-  if (cents > 0)
-    return (
-      <mark className="rounded bg-highlighter px-0.5 font-bold whitespace-nowrap text-ink">
-        Você tem a receber {formatBRL(cents)}
-      </mark>
-    );
-  return (
-    <span className="text-graphite">
-      {viewer ? "Você só acompanha" : "Você está quite"}
-    </span>
-  );
+/** The card's second line: your part, in the same quiet style as the first. */
+function myPart(
+  status: ReturnType<typeof groupStatus>,
+  viewer: boolean,
+): string | null {
+  if (viewer && (!status || status.cents === 0)) return "Você só acompanha";
+  if (!status || status.debtors === 0) return null;
+  if (status.cents < 0) return `Você deve ${formatBRL(-status.cents)}`;
+  if (status.cents > 0) return `Você tem a receber ${formatBRL(status.cents)}`;
+  return "Você está quite";
 }
 
 export default async function Home() {
@@ -89,6 +80,11 @@ export default async function Home() {
           <ul className="flex flex-col gap-3 px-4 pt-3.5">
             {groups.map((g) => {
               const status = groupStatus(g, me.id, ledgers.get(g.id));
+              const part = myPart(
+                status,
+                g.members.find((m) => m.userId === me.id)?.role !==
+                  "participant",
+              );
               const segments = g.members
                 .filter((m) => m.role === "participant")
                 .map((m) => ({
@@ -114,21 +110,13 @@ export default async function Home() {
                           {g.name}
                         </p>
                         <p className="mt-0.5 text-sm text-pencil">
-                          {!status ? (
-                            "Nenhuma despesa ainda"
-                          ) : status.debtors === 0 ? (
-                            "Tudo acertado"
-                          ) : (
-                            <>
-                              {plural(status.debtors, "pessoa", "pessoas")}{" "}
-                              devendo ·{" "}
-                              <MyPart
-                                cents={status.cents}
-                                viewer={status.viewer}
-                              />
-                            </>
-                          )}
+                          {!status
+                            ? "Nenhuma despesa ainda"
+                            : status.debtors === 0
+                              ? "Tudo acertado"
+                              : `${plural(status.debtors, "pessoa", "pessoas")} devendo`}
                         </p>
+                        {part && <p className="text-sm text-pencil">{part}</p>}
                       </div>
                       <ChevronRight
                         aria-hidden
