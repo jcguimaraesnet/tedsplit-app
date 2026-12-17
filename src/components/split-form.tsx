@@ -43,8 +43,9 @@ type Person = {
 };
 
 /**
- * The group's split: each member explicitly either participates (with an
- * integer number of shares) or only views. The split bar updates live.
+ * The group's split: one row per member, with a shares stepper next to the
+ * name. Zero shares means the member only follows the group ("só
+ * acompanha"). The split bar updates live.
  */
 export function SplitForm({
   groupId,
@@ -113,135 +114,90 @@ export function SplitForm({
           const current = members[i];
           if (!p || !current) return null;
           const participates = current.role === "participant";
+          const shares = participates ? current.shares : 0;
+          const dirty = { shouldDirty: true };
+          // Zero shares means "só acompanha". The form still sends a role
+          // and shares (1 or more), so going to zero flips the role and
+          // keeps the last shares; going back up starts again at 1.
+          const less = () => {
+            if (!participates) return;
+            if (current.shares > 1)
+              setValue(`members.${i}.shares`, current.shares - 1, dirty);
+            else setValue(`members.${i}.role`, "viewer", dirty);
+          };
+          const more = () => {
+            if (participates)
+              setValue(`members.${i}.shares`, current.shares + 1, dirty);
+            else {
+              setValue(`members.${i}.shares`, 1, dirty);
+              setValue(`members.${i}.role`, "participant", dirty);
+            }
+          };
           return (
-            <li key={field.id} className="px-4 py-4">
-              <div className="flex items-center gap-3">
-                <Avatar
-                  name={p.name}
-                  color={p.color}
-                  emoji={p.emoji}
-                  viewer={!participates}
-                />
-                <p className="min-w-0 flex-1 font-bold text-graphite">
+            <li
+              key={field.id}
+              className="flex min-h-16 items-center gap-3 px-4 py-2"
+            >
+              <Avatar
+                name={p.name}
+                color={p.color}
+                emoji={p.emoji}
+                viewer={!participates}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-bold text-graphite">
                   {p.name}
                   {p.isMe && (
                     <span className="font-normal text-pencil"> (você)</span>
                   )}
                 </p>
-              </div>
-
-              {/* The shares belong to "Participa do rateio": when it is chosen,
-                  the shares stepper lives inside that same option. */}
-              <Controller
-                control={control}
-                name={`members.${i}.role`}
-                render={({ field: roleField }) => (
-                  <fieldset className="mt-3">
-                    <legend className="sr-only">Papel de {p.name}</legend>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-                      <div
-                        className={cn(
-                          "flex flex-col rounded-lg",
-                          participates &&
-                            "bg-paper shadow-[0_0_0_1px_var(--rule)]",
-                        )}
-                      >
-                        <label
-                          className={cn(
-                            "flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[0.95rem]",
-                            participates ? "font-bold text-ink" : "text-pencil",
-                            "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            className="sr-only"
-                            name={roleField.name}
-                            value="participant"
-                            checked={roleField.value === "participant"}
-                            onChange={() => roleField.onChange("participant")}
-                          />
-                          Participa do rateio
-                        </label>
-                        {/* Always rendered, only hidden for viewers, so the
-                            block keeps its size when the role changes. */}
-                        <fieldset
-                          aria-hidden={!participates}
-                          disabled={!participates}
-                          className={cn(
-                            "flex items-center justify-center gap-1.5 px-1.5 pb-2",
-                            !participates && "invisible",
-                          )}
-                        >
-                          <legend className="sr-only">Cotas de {p.name}</legend>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon-sm"
-                            className="rounded-full"
-                            aria-label={`Tirar uma cota de ${p.name}`}
-                            disabled={current.shares <= 1}
-                            onClick={() =>
-                              setValue(
-                                `members.${i}.shares`,
-                                current.shares - 1,
-                                { shouldDirty: true },
-                              )
-                            }
-                          >
-                            <Minus />
-                          </Button>
-                          <output
-                            aria-live="polite"
-                            className="min-w-16 text-center leading-tight"
-                          >
-                            <span className="money text-lg font-bold text-ink">
-                              {current.shares}
-                            </span>{" "}
-                            <span className="text-sm text-pencil">
-                              {current.shares === 1 ? "cota" : "cotas"}
-                            </span>
-                          </output>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon-sm"
-                            className="rounded-full"
-                            aria-label={`Dar mais uma cota a ${p.name}`}
-                            disabled={current.shares >= 99}
-                            onClick={() =>
-                              setValue(
-                                `members.${i}.shares`,
-                                current.shares + 1,
-                                { shouldDirty: true },
-                              )
-                            }
-                          >
-                            <Plus />
-                          </Button>
-                        </fieldset>
-                      </div>
-                      <label
-                        className={cn(
-                          "flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[0.95rem] text-pencil",
-                          "has-checked:bg-paper has-checked:font-bold has-checked:text-ink has-checked:shadow-[0_0_0_1px_var(--rule)]",
-                          "has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          className="sr-only"
-                          name={roleField.name}
-                          value="viewer"
-                          checked={roleField.value === "viewer"}
-                          onChange={() => roleField.onChange("viewer")}
-                        />
-                        Só acompanha
-                      </label>
-                    </div>
-                  </fieldset>
+                {!participates && (
+                  <p className="text-sm text-pencil">Só acompanha</p>
                 )}
-              />
+              </div>
+              <fieldset className="flex shrink-0 items-center gap-1.5">
+                <legend className="sr-only">Cotas de {p.name}</legend>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full"
+                  aria-label={
+                    shares === 1
+                      ? `Tirar a cota de ${p.name}: passa a só acompanhar`
+                      : `Tirar uma cota de ${p.name}`
+                  }
+                  disabled={shares === 0}
+                  onClick={less}
+                >
+                  <Minus />
+                </Button>
+                <output
+                  aria-live="polite"
+                  aria-label={
+                    participates
+                      ? `${p.name}: ${plural(shares, "cota", "cotas")}`
+                      : `${p.name} só acompanha`
+                  }
+                  className={cn(
+                    "money w-8 text-center text-lg font-bold",
+                    participates ? "text-ink" : "text-pencil",
+                  )}
+                >
+                  {shares}
+                </output>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="rounded-full"
+                  aria-label={`Dar mais uma cota a ${p.name}`}
+                  disabled={shares >= 99}
+                  onClick={more}
+                >
+                  <Plus />
+                </Button>
+              </fieldset>
             </li>
           );
         })}
