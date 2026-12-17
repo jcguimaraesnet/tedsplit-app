@@ -5,11 +5,11 @@ import styles from "./example-split.module.css";
 // The sample split and the slogan, shared by the opening (/start) and the
 // sign-in screens, so both tell the same story.
 
-// Four people, nine shares. Nobody has a single share, so every name fits in
-// its segment, even on a small phone.
+// Four people, eight shares: the same 8 the opening's conversation divides
+// the rent by. Rafa, the only one with a single share, has the shortest name.
 const example = [
   { name: "Michelle", shares: 2, color: PERSON_COLORS[0] },
-  { name: "Rafael", shares: 2, color: PERSON_COLORS[1] },
+  { name: "Rafa", shares: 1, color: PERSON_COLORS[1] },
   { name: "André", shares: 2, color: PERSON_COLORS[2] },
   { name: "Fabiana", shares: 3, color: PERSON_COLORS[4] },
 ];
@@ -37,7 +37,7 @@ export function ExampleSplit({
             key={p.name}
             aria-hidden
             className={cn(
-              "flex min-w-0 items-center overflow-hidden rounded-xl px-2 text-[0.8125rem] font-extrabold whitespace-nowrap lg:px-3 lg:text-base",
+              "flex min-w-0 items-center overflow-hidden rounded-xl px-1 text-[0.8125rem] font-extrabold whitespace-nowrap min-[360px]:px-1.5 min-[400px]:px-2 lg:px-3 lg:text-base",
               styles.grow,
             )}
             style={{
