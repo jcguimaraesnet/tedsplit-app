@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { SplitBar } from "@/components/split-bar";
@@ -32,6 +33,20 @@ export default async function AuthLayout({
         <SplitBar segments={example} size="tall" />
       </div>
       {children}
+      <p className="mt-auto pt-10 text-sm text-pencil">
+        Ao usar o Ted Split, você aceita os{" "}
+        <Link href="/terms" className="font-bold underline underline-offset-4">
+          termos de uso
+        </Link>{" "}
+        e a{" "}
+        <Link
+          href="/privacy"
+          className="font-bold underline underline-offset-4"
+        >
+          política de privacidade
+        </Link>
+        .
+      </p>
     </main>
   );
 }

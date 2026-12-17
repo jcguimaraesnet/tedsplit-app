@@ -1,6 +1,12 @@
 "use client";
 
-import { LogOut, ScrollText, UserRound, Users } from "lucide-react";
+import {
+  LogOut,
+  ScrollText,
+  ShieldCheck,
+  UserRound,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { Avatar } from "@/components/avatar";
@@ -14,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { PersonColor } from "@/lib/format";
 
-/** The user's avatar on the home screen opens this menu: feed, friends, account, sign out. */
+/** The user's avatar on the home screen opens this menu: feed, friends, account, privacy, sign out. */
 export function ProfileMenu({
   name,
   color,
@@ -53,6 +59,12 @@ export function ProfileMenu({
           <Link href="/account">
             <UserRound />
             Sua conta
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11 text-base">
+          <Link href="/privacy">
+            <ShieldCheck />
+            Privacidade e termos
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

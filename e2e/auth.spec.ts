@@ -6,6 +6,20 @@ test("sem sessão, o app manda para Entrar", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in$/);
 });
 
+test("privacidade e termos abrem sem sessão", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "política de privacidade" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(
+    page.getByRole("heading", { name: "Quem cuida dos seus dados" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "termos de uso" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(
+    page.getByRole("heading", { name: "O que é o Ted Split" }),
+  ).toBeVisible();
+});
+
 test("senha errada não entra", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByLabel("E-mail").fill("ana@exemplo.com");

@@ -59,6 +59,7 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
 
 ## E-mail
 
+- **Contato:** `contato@tedsplit.app`, citado nas páginas de privacidade e de termos e no `VAPID_SUBJECT`. As mensagens são encaminhadas para o e-mail do usuário pelo Email Routing da Cloudflare, que põe registros MX e SPF no domínio raiz.
 - **Resend**, para verificação do endereço e "esqueci a senha". Configurado em 2026-12-17: domínio `tedsplit.app`, região do Brasil, chave no ambiente `production` do GitHub, remetente `Ted Split <nao-responda@tedsplit.app>` (`EMAIL_FROM`, no `.env` do servidor).
 - Descartados:
   - o serviço de e-mail do provedor da VM: o Azure Communication Services Email não aceita clientes novos desde 2026-10-23 e será desligado em 2028-09-30;
@@ -107,6 +108,7 @@ O GitHub não devolve o valor de um segredo. Para ter o valor de novo, gere outr
 ## Pendências (dependem do usuário)
 
 - **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no ambiente `production` do GitHub (ver "Segredos"). Sem eles, o botão do Google não aparece.
-- **Backup fora do servidor:** bucket e token do Cloudflare R2.
+- **Backup fora do servidor:** bucket e token do Cloudflare R2. Quando entrar, a página `/privacy` precisa citar o R2 entre os serviços.
+- **E-mail de contato:** ativar o Email Routing da Cloudflare em `tedsplit.app`, com `contato@tedsplit.app` encaminhado para o e-mail do usuário, que confirma o encaminhamento pelo link que a Cloudflare manda.
 - **Monitor externo:** conta no UptimeRobot (ou parecido) apontando para `/api/health`.
 - Depois de mudar o `.env` do servidor, recriar o `web` (`docker compose up -d` em `/opt/tedsplit`).

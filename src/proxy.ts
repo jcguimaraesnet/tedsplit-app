@@ -11,6 +11,8 @@ const PUBLIC_PATHS = [
   "/forgot-password",
   "/reset-password",
   "/friend/",
+  "/privacy",
+  "/terms",
 ];
 
 export function proxy(request: NextRequest) {

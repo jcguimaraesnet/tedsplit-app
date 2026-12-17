@@ -102,6 +102,10 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Plataforma
 
 - App web pensado primeiro para o celular e instalável como PWA.
+- **Privacidade e termos de uso**, em páginas públicas (`/privacy` e `/terms`), pedidas pelo login com Google e pela LGPD. O rodapé de "Entrar" e "Criar conta" avisa que usar o app é aceitar as duas, e o menu da conta tem "Privacidade e termos".
+  - Responsável pelos dados: Júlio Guimarães. Contato: `contato@tedsplit.app`.
+  - Não há exclusão de conta dentro do app: ela é feita a pedido, pelo e-mail de contato, com resposta em até 15 dias. Os dados pessoais saem, e as despesas e os pagamentos da pessoa continuam nos grupos, sem o nome dela.
+  - A página de privacidade lista o que o app guarda e quem trata os dados. Ela muda junto com o esquema do banco e com os serviços de `docs/infraestrutura.md`.
 
 ## Fora do escopo
 
