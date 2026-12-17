@@ -35,11 +35,11 @@ function myPart(
   status: ReturnType<typeof groupStatus>,
   viewer: boolean,
 ): string | null {
-  if (viewer && (!status || status.cents === 0)) return "Você só acompanha";
+  if (viewer && (!status || status.cents === 0)) return "Você só acompanha.";
   if (!status || status.debtors === 0) return null;
-  if (status.cents < 0) return `Você deve ${formatBRL(-status.cents)}`;
-  if (status.cents > 0) return `Você tem a receber ${formatBRL(status.cents)}`;
-  return "Você está quite";
+  if (status.cents < 0) return `Você deve ${formatBRL(-status.cents)}.`;
+  if (status.cents > 0) return `Você tem a receber ${formatBRL(status.cents)}.`;
+  return "Você está quite.";
 }
 
 export default async function Home() {
@@ -111,10 +111,10 @@ export default async function Home() {
                         </p>
                         <p className="mt-0.5 text-sm text-pencil">
                           {!status
-                            ? "Nenhuma despesa ainda"
+                            ? "Nenhuma despesa ainda."
                             : status.debtors === 0
-                              ? "Tudo acertado"
-                              : `${plural(status.debtors, "pessoa", "pessoas")} devendo`}
+                              ? "Tudo acertado."
+                              : `${plural(status.debtors, "pessoa", "pessoas")} devendo.`}
                         </p>
                         {part && <p className="text-sm text-pencil">{part}</p>}
                       </div>
