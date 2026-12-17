@@ -43,7 +43,7 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
   - A chave do `deploy` tem `restrict` e um `command=` fixo (`deploy/ssh-command.sh`), que só chama `sudo /opt/tedsplit/deploy.sh <sha> [--secrets]` (`deploy/deploy.sh`).
   - O script aceita só um sha de 40 caracteres ou `latest`. Com `--secrets`, aceita só os cinco nomes da tabela de segredos, com valores sem espaço, aspas ou `$`, e reescreve `/opt/tedsplit/secrets.env` (600). Depois roda `docker compose pull` e `up -d` com essa imagem.
   - O `deploy` não está no grupo `docker` e não lê o `.env`: o sudo libera só esse script. Se a chave vazar, alguém consegue refazer o deploy de uma imagem já publicada e trocar os segredos do app por outros. Como a chave fica no mesmo GitHub que os segredos, quem conseguir uma consegue os outros.
-  - O endereço do servidor, a chave privada e a chave pública do servidor ficam só nos Secrets do repo no GitHub (`DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`), nunca no repo.
+  - O endereço do servidor, a chave privada e a chave pública do servidor (`DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`) também ficam só no ambiente `production`, nunca no repo. Assim, um workflow de outra branch não consegue usar a chave.
   - Depois do deploy, o CI confere `https://tedsplit.app/api/health`.
   - `gh workflow run ci.yml --ref main` roda o CI inteiro de novo e faz o deploy, por exemplo depois de mudar um segredo.
   - O deploy não atualiza `compose.yaml`, `deploy.sh` nem `ssh-command.sh` no servidor. Quando eles mudam no repo, são instalados à mão, com OK do usuário.
@@ -92,7 +92,7 @@ Nenhum segredo entra no repo. Só os nomes e os lugares ficam aqui.
 |---|---|
 | `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` | Ambiente `production` do GitHub, desde 2026-12-17. A cada deploy, o `deploy.sh` reescreve `/opt/tedsplit/secrets.env` com eles, e o `compose.yaml` lê esse arquivo depois do `.env` |
 | Senha do Postgres e segredo do Better Auth | Só em `/opt/tedsplit/.env` no servidor (600). Se o segredo do Better Auth se perder, todo mundo só precisa entrar de novo. A senha do Postgres está presa ao volume do banco |
-| Endereço do servidor e chaves SSH do deploy | Secrets do repo no GitHub |
+| Endereço do servidor e chaves SSH do deploy | Ambiente `production` do GitHub. O repo não tem segredos próprios |
 | Token do R2 | Só no servidor, para o script de backup |
 | Desenvolvimento | `.env.local` de cada máquina, com valores gerados nela. Para testar envio real de e-mail, uma chave do Resend só de desenvolvimento, revogada depois. Sem ela, o e-mail aparece inteiro no terminal |
 
