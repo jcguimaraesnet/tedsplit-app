@@ -1,7 +1,7 @@
 # Infraestrutura
 
 Definições fechadas com o usuário em 2026-12-16 e **aplicadas em 2026-12-17**: o app está no ar em `https://tedsplit.app`.
-Ainda dependem do usuário: as credenciais do Google, a conta e a chave do Resend (com os registros de e-mail no DNS), a cópia do backup para o R2 e o monitor externo (ver "Pendências").
+Ainda dependem do usuário: as credenciais do Google, a cópia do backup para o R2 e o monitor externo (ver "Pendências").
 
 Este arquivo tem só o que o app precisa saber, sem endereços, usuários pessoais, nomes de recursos ou segredos, porque o repo é público.
 Os detalhes do servidor ficam nas anotações privadas de infraestrutura do usuário, fora deste repo.
@@ -55,11 +55,11 @@ Projeto Compose em `/opt/tedsplit`, com três serviços:
   Assim o Caddy recebe o IP real de quem acessa, que o Better Auth usa para limitar as tentativas de login.
   Com proxy, seria preciso configurar o Caddy para confiar nas faixas de IP da Cloudflare. Dá para ligar o proxy depois.
 - Se um dia o proxy for ligado, o SSL/TLS da zona tem de estar em Full (strict): o modo Flexible causa loop de redirecionamento com o Caddy.
-- Registros SPF e DKIM do Resend num subdomínio de `tedsplit.app`.
+- Registros do Resend, criados em 2026-12-17 pelo "Auto configure" do Resend: TXT de DKIM em `resend._domainkey` e `send` apontando para o Resend, que cuida do MX e do SPF de retorno. O domínio raiz não tem MX, porque o app só envia e-mail.
 
 ## E-mail
 
-- **Resend**, para verificação do endereço e "esqueci a senha".
+- **Resend**, para verificação do endereço e "esqueci a senha". Configurado em 2026-12-17: domínio `tedsplit.app`, região do Brasil, chave no ambiente `production` do GitHub, remetente `Ted Split <nao-responda@tedsplit.app>` (`EMAIL_FROM`, no `.env` do servidor).
 - Descartados:
   - o serviço de e-mail do provedor da VM: o Azure Communication Services Email não aceita clientes novos desde 2026-10-23 e será desligado em 2028-09-30;
   - servidor de e-mail próprio: o provedor bloqueia a porta 25 de saída, e e-mail de IP de nuvem costuma cair no spam;
@@ -107,7 +107,6 @@ O GitHub não devolve o valor de um segredo. Para ter o valor de novo, gere outr
 ## Pendências (dependem do usuário)
 
 - **Login com Google:** criar o client OAuth (ver "Login com Google") e pôr `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no ambiente `production` do GitHub (ver "Segredos"). Sem eles, o botão do Google não aparece.
-- **E-mail:** criar a conta no Resend, verificar o domínio (registros SPF e DKIM no DNS) e pôr `RESEND_API_KEY` no ambiente `production` do GitHub. A chave deve ter só permissão de envio, limitada ao domínio `tedsplit.app`. Sem ela, os e-mails de verificação e de "esqueci a senha" não saem.
 - **Backup fora do servidor:** bucket e token do Cloudflare R2.
 - **Monitor externo:** conta no UptimeRobot (ou parecido) apontando para `/api/health`.
 - Depois de mudar o `.env` do servidor, recriar o `web` (`docker compose up -d` em `/opt/tedsplit`).
