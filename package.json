@@ -15,7 +15,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "db:reset": "docker compose -f compose.dev.yaml down -v && pnpm db:up && pnpm db:migrate && pnpm db:seed"
+    "db:reset": "docker compose -f compose.dev.yaml down -v && pnpm db:up && pnpm db:migrate && pnpm db:seed",
+    "e2e": "playwright test",
+    "compose:check": "docker build -t ghcr.io/jcguimaraesnet/tedsplit-app:local . && TAG=local docker compose up -d --wait"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.21",

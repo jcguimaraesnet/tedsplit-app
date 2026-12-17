@@ -1,0 +1,5 @@
+# CI only: publishes Postgres on 127.0.0.1:5433 so the runner can seed it.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"

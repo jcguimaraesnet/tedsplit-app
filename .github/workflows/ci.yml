@@ -1,0 +1,128 @@
+# Lint, types and tests; then the production image, tested end to end with
+# Playwright; then, on main, the image goes to GHCR and to the server.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/jcguimaraesnet/tedsplit-app
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the production image (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start the image with compose.yaml
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 18)"
+            echo "BETTER_AUTH_URL=http://localhost:3100"
+            echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)"
+          } > .env
+          TAG=${{ github.sha }} docker compose -f compose.yaml -f compose.ci.yaml up -d --wait
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Seed the database
+        run: |
+          POSTGRES_PASSWORD=$(grep '^POSTGRES_PASSWORD=' .env | cut -d= -f2)
+          {
+            echo "DATABASE_URL=postgres://tedsplit:${POSTGRES_PASSWORD}@127.0.0.1:5433/tedsplit"
+            echo "BETTER_AUTH_URL=http://localhost:3100"
+          } > .env.local
+          pnpm db:seed
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright against the production image
+        run: pnpm exec playwright test
+        env:
+          E2E_BASE_URL: http://localhost:3100
+      - name: App logs
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.ci.yaml logs web migrate
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+      - name: Publish the image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+
+  deploy:
+    needs: image
+    # Turned on by the repository variable DEPLOY_ENABLED once the server is ready.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key's forced command runs /opt/tedsplit/deploy.sh with this sha.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$HOST" "${{ github.sha }}"
+      - name: Check the site
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS https://tedsplit.app/api/health; then exit 0; fi
+            sleep 5
+          done
+          exit 1
