@@ -141,20 +141,22 @@ export function ProfileForm({
         <div className="border-t border-rule pt-5">
           <NotificationsSwitch vapidKey={vapidKey} />
         </div>
-        <Link
-          href="/account/agent-access"
-          className="-mx-1 flex items-center gap-4 rounded-lg border-t border-rule px-1 pt-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <span className="flex-1">
-            <span className="block font-bold text-graphite">
-              Acesso para agentes
+        <div className="border-t border-rule pt-5">
+          <Link
+            href="/account/agent-access"
+            className="-m-1 flex items-center gap-4 rounded-lg p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span className="flex-1">
+              <span className="block font-bold text-graphite">
+                Acesso para agentes
+              </span>
+              <span className="block text-sm text-pencil">
+                Deixe um agente de IA consultar os seus grupos ativos pelo MCP.
+              </span>
             </span>
-            <span className="block text-sm text-pencil">
-              Deixe um agente de IA consultar os seus grupos ativos pelo MCP.
-            </span>
-          </span>
-          <ChevronRight aria-hidden className="size-5 text-pencil" />
-        </Link>
+            <ChevronRight aria-hidden className="size-5 text-pencil" />
+          </Link>
+        </div>
         <p className="border-t border-rule pt-3">
           <Link
             href="/privacy"

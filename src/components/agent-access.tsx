@@ -51,9 +51,7 @@ export function AgentAccess({
         const { token } = await generateAgentToken();
         setFresh(token);
         setOpen(false);
-        toast.success("Token gerado", {
-          description: "Copie agora: ele só aparece desta vez.",
-        });
+        toast.success("Token gerado");
         router.refresh();
       } catch {
         toast.error("Não deu para gerar o token. Tente de novo.");
