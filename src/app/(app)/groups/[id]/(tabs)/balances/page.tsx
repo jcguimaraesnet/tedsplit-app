@@ -161,11 +161,12 @@ export default async function Balances({
           })}
         </ul>
       )}
-      <p className="px-5 pt-3 text-sm text-pencil">
-        {group.simplifyDebts
-          ? "Com a simplificação de dívidas ligada, o grupo faz o menor número de transferências."
-          : "Sem simplificação: cada um paga direto a quem pagou as despesas. Dá para ligar a simplificação no rateio."}
-      </p>
+      {!group.simplifyDebts && (
+        <p className="px-5 pt-3 text-sm text-pencil">
+          Sem simplificação: cada um paga direto a quem pagou as despesas. Dá
+          para ligar a simplificação no rateio.
+        </p>
+      )}
 
       <SectionTitle id="shares">Parte de cada um</SectionTitle>
       <ul
