@@ -48,6 +48,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - O rateio é uma **configuração do grupo**, e ela é a fonte da verdade para o cálculo. Não existe divisão escolhida em cada despesa.
 - Na tela de rateio, cada membro ocupa **uma linha**, com os botões − e + das cotas ao lado do nome. **Zero cotas é "só acompanha"**: a linha mostra "Só acompanha" embaixo do nome, e o avatar fica vazado.
   Decidido pelo usuário em 2026-12-17, para a tela ficar curta. Substitui a escolha explícita entre "participa do rateio" e "só acompanha", que ocupava um bloco por pessoa.
+  As pessoas aparecem em ordem alfabética, na lista e na régua desta tela. Pedido do usuário em 2026-12-26. A ordem de entrada no grupo continua valendo no resto do app e define a cor de cada um.
 - Quem participa tem um número inteiro de **cotas**, a partir de 1. Cota 1 para todos dá a divisão igual.
   Não há divisão igual, por valor nem por porcentagem, porque as cotas cobrem esses casos.
 - Quem cria o grupo define o rateio. Depois, qualquer membro do grupo pode alterá-lo, pelo botão "Editar" do grupo.

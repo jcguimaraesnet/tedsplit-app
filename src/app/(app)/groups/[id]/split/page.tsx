@@ -14,6 +14,11 @@ export default async function Split({
   const { group, me, nameOf, colorOf, avatarOf, expenses, payments, summary } =
     await loadGroup(id);
   if (group.archivedAt) redirect(`/groups/${group.id}`);
+  // By name on this screen only: the group keeps its own order, which sets
+  // each person's color, and saving matches members by id.
+  const members = [...group.members].sort((a, b) =>
+    nameOf(a.userId).localeCompare(nameOf(b.userId), "pt-BR"),
+  );
   const openCents = summary.rows.reduce(
     (sum, r) => sum + Math.max(r.balanceCents, 0),
     0,
@@ -31,7 +36,7 @@ export default async function Split({
     <SplitForm
       groupId={group.id}
       backHref={`/groups/${group.id}`}
-      people={group.members.map((m) => ({
+      people={members.map((m) => ({
         userId: m.userId,
         name: nameOf(m.userId),
         color: colorOf(m.userId),
@@ -41,7 +46,7 @@ export default async function Split({
       initial={{
         name: group.name,
         simplifyDebts: group.simplifyDebts,
-        members: group.members.map((m) => ({
+        members: members.map((m) => ({
           userId: m.userId,
           role: m.role,
           shares: m.shares,

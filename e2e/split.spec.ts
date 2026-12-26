@@ -59,3 +59,32 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
     page.getByText(`Ana renomeou o grupo de “${name}” para “${name} novo”.`),
   ).toBeVisible();
 });
+
+// This group's members joined in another order. It only reads the screen.
+test("na tela de editar, as pessoas vêm em ordem alfabética", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.getByRole("link", { name: /Réveillon em Búzios/ }).click();
+  await page.getByRole("link", { name: "Editar" }).click();
+  await expect(
+    page.getByRole("list", { name: "Rateio do grupo" }).getByRole("listitem"),
+  ).toContainText([
+    "Ana Souza",
+    "Bruno Souza",
+    "Carlos Mendes",
+    "Fernanda Mendes",
+    "Paulo Nogueira",
+    "Rita Alves",
+  ]);
+  // The bar follows the same order, whoever has shares at the moment.
+  const label = await page
+    .getByRole("img", { name: /^Rateio: / })
+    .getAttribute("aria-label");
+  const names = (label ?? "")
+    .replace("Rateio: ", "")
+    .split("; ")
+    .map((s) => s.split(",")[0]);
+  expect(names.length).toBeGreaterThan(1);
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "pt-BR")));
+});
