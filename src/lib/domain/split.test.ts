@@ -138,15 +138,13 @@ type Scenario = {
 };
 
 function build(s: Scenario) {
-  // At least one participant, and payers are always participants.
+  // At least one participant; any member pays or receives, viewers included.
   const shares = s.shares.some((x) => x > 0)
     ? s.shares
     : [1, ...s.shares.slice(1)];
   const group = makeGroup(shares);
-  const participants = group.members
-    .filter((m) => m.role === "participant")
-    .map((m) => m.userId);
-  const pick = (n: number) => participants[n % participants.length];
+  const members = group.members.map((m) => m.userId);
+  const pick = (n: number) => members[n % members.length];
   const expenses = s.expenses.map((e, i) =>
     makeExpense(e.amount, pick(e.payer), i),
   );
@@ -177,6 +175,16 @@ describe("computeBalances", () => {
     const summary = computeBalances(group, [makeExpense(1000, "u0")], []);
     expect(summary.rows.map((r) => r.userId)).toEqual(["u0", "u2"]);
     expect(summary.totalShares).toBe(2);
+  });
+
+  it("a viewer who paid is owed the whole amount", () => {
+    const group = makeGroup([1, 0, 1]);
+    const { rows } = computeBalances(group, [makeExpense(1000, "u1")], []);
+    expect(rows.map((r) => [r.userId, r.balanceCents])).toEqual([
+      ["u0", -500],
+      ["u1", 1000],
+      ["u2", -500],
+    ]);
   });
 
   it("changing the split applies to expenses already added", () => {

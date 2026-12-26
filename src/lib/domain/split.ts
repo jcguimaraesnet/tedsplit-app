@@ -21,9 +21,9 @@ export type BalanceRow = {
   shareCents: number;
   /** What this person paid in expenses. */
   paidCents: number;
-  /** Payments this person made to other participants. */
+  /** Payments this person made to other members. */
   sentCents: number;
-  /** Payments this person received from other participants. */
+  /** Payments this person received from other members. */
   receivedCents: number;
   /** Positive: is owed money. Negative: owes money. */
   balanceCents: number;

@@ -25,7 +25,10 @@ export type Friendship = {
   createdAt: string;
 };
 
-/** A participant splits expenses and has a balance; a viewer sees everything and owes nothing. */
+/**
+ * Only about the split: a participant has shares of the expenses, a viewer has
+ * none. It is not a permission: every member can do everything in the group.
+ */
 export type Role = "participant" | "viewer";
 
 export type Member = {
@@ -57,7 +60,7 @@ export type Expense = {
   amountCents: number;
   /** Expense date, YYYY-MM-DD. */
   date: string;
-  /** Always a participant. */
+  /** Any member, with or without shares. */
   paidBy: string;
   createdBy: string;
   createdAt: string;

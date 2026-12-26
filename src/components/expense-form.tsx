@@ -18,12 +18,11 @@ import { useFormAction } from "@/components/use-form-action";
 
 /**
  * Add or edit an expense. The split is not chosen here: it follows the group's
- * split. "Pago por" starts with whoever is adding it, if they are a participant;
- * otherwise it starts empty and picking someone is required.
+ * split. "Pago por" starts with whoever is adding it and takes any member.
  */
 export function ExpenseForm({
   action,
-  participants,
+  people,
   initial,
   submitLabel,
   successNotice,
@@ -31,7 +30,7 @@ export function ExpenseForm({
   footer,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
-  participants: PersonOption[];
+  people: PersonOption[];
   initial: {
     description?: string;
     amount?: string;
@@ -89,7 +88,7 @@ export function ExpenseForm({
         <PersonPicker
           name="paidBy"
           legend="Pago por"
-          options={participants}
+          options={people}
           initialValue={initial.paidBy}
           error={errors.paidBy}
         />

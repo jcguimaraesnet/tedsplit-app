@@ -37,11 +37,13 @@ export const loadGroup = cache(async (groupId: string) => {
   const participantMembers = group.members.filter(
     (m) => m.role === "participant",
   );
-  const participants: PersonOption[] = participantMembers.map((m) => ({
+  // Everyone in the group can pay and receive, with or without shares.
+  const people: PersonOption[] = group.members.map((m) => ({
     userId: m.userId,
     name: nameOf(m.userId),
     color: colorOf(m.userId),
     emoji: avatarOf(m.userId),
+    viewer: m.role === "viewer",
   }));
   const segments: SplitBarSegment[] = participantMembers.map((m) => ({
     userId: m.userId,
@@ -63,7 +65,7 @@ export const loadGroup = cache(async (groupId: string) => {
     payments,
     summary,
     transfers,
-    participants,
+    people,
     segments,
   };
 });

@@ -15,13 +15,13 @@ export default async function EditPayment({
   params,
 }: PageProps<"/groups/[id]/payments/[paymentId]">) {
   const { id, paymentId } = await params;
-  const { group, participants, users, nameOf } = await loadGroup(id);
+  const { group, people, users, nameOf } = await loadGroup(id);
   if (group.archivedAt) redirect(`/groups/${group.id}/payments`);
   const payment = await repo.findPayment(paymentId);
   if (!payment || payment.groupId !== group.id) notFound();
   const returnTo = `/groups/${group.id}/payments`;
   const pixKeys = Object.fromEntries(
-    participants.map((p) => [p.userId, users[p.userId]?.pixKey ?? ""]),
+    people.map((p) => [p.userId, users[p.userId]?.pixKey ?? ""]),
   );
 
   return (
@@ -29,7 +29,7 @@ export default async function EditPayment({
       <TopBar title="Editar pagamento" backHref={returnTo} />
       <PaymentForm
         action={editPayment.bind(null, group.id, payment.id)}
-        participants={participants}
+        people={people}
         pixKeys={pixKeys}
         initial={{
           paidBy: payment.paidBy,

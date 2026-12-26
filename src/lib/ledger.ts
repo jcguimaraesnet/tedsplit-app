@@ -10,10 +10,8 @@ import { notifyUser } from "@/lib/notify";
 // agent can do only what a person can do in the app.
 // Validation messages are user-facing, so they are in pt-BR.
 
-function isParticipant(group: Group, userId: string) {
-  return group.members.some(
-    (m) => m.userId === userId && m.role === "participant",
-  );
+function isMember(group: Group, userId: string) {
+  return group.members.some((m) => m.userId === userId);
 }
 
 /** An amount typed the Brazilian way ("120,50"), in cents. */
@@ -36,15 +34,16 @@ export const amountCents = z
   .min(1, "O valor precisa ser maior que zero.")
   .max(2_147_483_647, "Valor alto demais.");
 
-function participantField(
+/** Any member, with or without shares: every member can do everything. */
+function memberField(
   group: Group,
   emptyMessage: string,
-  notParticipantMessage: string,
+  notMemberMessage: string,
 ) {
   return z
     .string(emptyMessage)
     .min(1, emptyMessage)
-    .refine((id) => isParticipant(group, id), notParticipantMessage);
+    .refine((id) => isMember(group, id), notMemberMessage);
 }
 
 export function expenseSchema<A extends z.ZodType<number>>(
@@ -59,10 +58,10 @@ export function expenseSchema<A extends z.ZodType<number>>(
       .max(80, "Use até 80 caracteres."),
     amount,
     date: z.iso.date("Escolha a data da despesa."),
-    paidBy: participantField(
+    paidBy: memberField(
       group,
       "Escolha quem pagou.",
-      "Quem pagou precisa participar do rateio.",
+      "Quem pagou precisa ser do grupo.",
     ),
   });
 }
@@ -73,15 +72,15 @@ export function paymentSchema<A extends z.ZodType<number>>(
 ) {
   return z
     .object({
-      paidBy: participantField(
+      paidBy: memberField(
         group,
         "Escolha quem pagou.",
-        "Quem pagou precisa participar do rateio.",
+        "Quem pagou precisa ser do grupo.",
       ),
-      paidTo: participantField(
+      paidTo: memberField(
         group,
         "Escolha quem recebeu.",
-        "Quem recebeu precisa participar do rateio.",
+        "Quem recebeu precisa ser do grupo.",
       ),
       amount,
     })

@@ -86,7 +86,7 @@ const amountParam = z
 
 export function createTedSplitMcp(userId: string): McpServer {
   const server = new McpServer(
-    { name: "ted-split", version: "1.1.0" },
+    { name: "ted-split", version: "1.2.0" },
     { instructions: INSTRUCTIONS },
   );
 
@@ -117,11 +117,11 @@ export function createTedSplitMcp(userId: string): McpServer {
     {
       title: "Detalhes de um grupo",
       description: `Shows one active group:
-- members: id, name, isYou, role ("participa" = splits expenses by shares; "só acompanha" = follows the group and never owes), shares and Pix key;
+- members: id, name, isYou, role ("participa" = has shares of every expense; "só acompanha" = has no shares; both can pay, receive and be recorded in anything), shares and Pix key;
 - balances: everyone's balance (positive = is owed, negative = owes);
 - transfers: who pays whom to settle up (fromId, toId, amountCents, and the payee's Pix key in toPixKey);
 - the latest 20 expenses and 10 payments.
-Call it before add_expense or record_payment to get member ids and roles.`,
+Call it before add_expense or record_payment to get member ids.`,
       inputSchema: { group_id: groupIdParam },
       annotations: readOnly,
     },
@@ -137,10 +137,10 @@ Call it before add_expense or record_payment to get member ids and roles.`,
     {
       title: "Lançar despesa",
       description: `Adds an expense to one of the person's active groups, exactly like "Lançar despesa" in the app.
-How it is split: the amount is always divided among the group's participants by their shares, as set up in the group. It can't be split differently for one expense, and people who "só acompanha" never owe anything. Whoever paid gets credit for the whole amount.
+How it is split: the amount is always divided among the group's participants by their shares, as set up in the group. It can't be split differently for one expense, and members who "só acompanha" get no part of it. Any member can be who paid, including one who "só acompanha", and gets credit for the whole amount.
 Steps:
 1. list_groups to find the group;
-2. get_group for the member ids and roles;
+2. get_group for the member ids;
 3. tell the person the group, description, amount in reais, who paid and the date, and wait for an explicit yes;
 4. call this tool once. Each successful call creates a new expense: never repeat one that succeeded.
 The expense shows in the group's feed as added by the person, and it changes everyone's balance. This server can't edit or delete it: mistakes are fixed in the app.
@@ -158,7 +158,7 @@ Returns the expense as recorded and the person's new balance in the group.`,
         paid_by: z
           .string()
           .describe(
-            'Member id (members[].id from get_group) of who paid the whole amount. That member\'s role must be "participa". When the person talking to you paid, use the member with isYou: true.',
+            "Member id (members[].id from get_group) of who paid the whole amount: any member, whatever their role. When the person talking to you paid, use the member with isYou: true.",
           ),
         date: z
           .string()
@@ -209,7 +209,7 @@ Returns the expense as recorded and the person's new balance in the group.`,
     "record_payment",
     {
       title: "Registrar pagamento",
-      description: `Records, in one of the person's active groups, a payment that already happened outside the app (usually a Pix) between two participants, exactly like "Registrar pagamento" in the app. It doesn't move any money: it only lowers what one owes the other.
+      description: `Records, in one of the person's active groups, a payment that already happened outside the app (usually a Pix) between two members, whatever their roles, exactly like "Registrar pagamento" in the app. It doesn't move any money: it only lowers what one owes the other.
 To settle a debt, copy it from get_group's transfers: from = transfers[].fromId, to = transfers[].toId, amount_cents = transfers[].amountCents (or less, for a partial payment). transfers[].toPixKey is the Pix key to pay to.
 Steps:
 1. get_group for the transfers and member ids;
@@ -222,12 +222,12 @@ Returns the payment as recorded, whether who received was notified, and the pers
         from: z
           .string()
           .describe(
-            'Member id (members[].id from get_group) of who paid, that is, who sent the money. That member\'s role must be "participa".',
+            "Member id (members[].id from get_group) of who paid, that is, who sent the money.",
           ),
         to: z
           .string()
           .describe(
-            'Member id of who received the money. That member\'s role must be "participa", and it must be someone other than from.',
+            "Member id of who received the money. It must be someone other than from.",
           ),
         amount_cents: amountParam.describe(
           "Amount paid, in integer cents of BRL: R$ 476,11 → 47611. Must be greater than zero. It can be less than the debt (a partial payment).",

@@ -101,10 +101,12 @@ export type PersonOption = {
   name: string;
   color: PersonColor;
   emoji?: string | null;
+  /** Has no shares: shown with the outlined avatar. */
+  viewer?: boolean;
 };
 
 /**
- * Pick one of the group's participants with large radio chips.
+ * Pick one of the group's members with large radio chips.
  * With no initial value nothing is selected, and picking one is required.
  */
 export function PersonPicker({
@@ -149,7 +151,13 @@ export function PersonPicker({
               onChange={onChange ? () => onChange(o.userId) : undefined}
               className="sr-only"
             />
-            <Avatar name={o.name} color={o.color} emoji={o.emoji} size="sm" />
+            <Avatar
+              name={o.name}
+              color={o.color}
+              emoji={o.emoji}
+              viewer={o.viewer}
+              size="sm"
+            />
             {firstName(o.name)}
           </label>
         ))}

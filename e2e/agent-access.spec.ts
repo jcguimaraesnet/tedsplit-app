@@ -87,16 +87,27 @@ test("gera o token, usa o MCP e revoga", async ({ page, request }) => {
   );
   expect(after.recentExpenses[0].description).toBe(description);
 
+  // Whoever only follows can pay too; someone outside the group can't.
+  const byViewer = await result(
+    await call("add_expense", {
+      group_id: newYear.id,
+      description: "Água",
+      amount_cents: 100,
+      paid_by: viewer.id,
+    }),
+  );
+  expect(byViewer.isError).toBe(false);
+  expect(byViewer.data.expense.paidById).toBe(viewer.id);
   const refused = await result(
     await call("add_expense", {
       group_id: newYear.id,
       description: "Não entra",
       amount_cents: 100,
-      paid_by: viewer.id,
+      paid_by: "u-marcos",
     }),
   );
   expect(refused.isError).toBe(true);
-  expect(refused.data.error).toBe("Quem pagou precisa participar do rateio.");
+  expect(refused.data.error).toBe("Quem pagou precisa ser do grupo.");
 
   const paid = await result(
     await call("record_payment", {
