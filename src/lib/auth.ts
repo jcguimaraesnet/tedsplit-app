@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { SESSION_LIFETIME } from "@/lib/session-lifetime";
 
 // Login with e-mail and password, and with Google when its credentials exist.
 // Sessions live in Postgres. Accounts with the same e-mail are joined only
@@ -35,6 +36,8 @@ export const auth = betterAuth({
       verification: schema.verification,
     },
   }),
+  // Extended at most once a day, whenever a screen is opened.
+  session: { expiresIn: SESSION_LIFETIME, updateAge: 60 * 60 * 24 },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

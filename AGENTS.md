@@ -40,7 +40,7 @@ Os detalhes do servidor (endereços, acessos e outros serviços da mesma máquin
 - `src/lib/domain/`: regras de negócio sem dependência do Next. `split.ts` faz o rateio por cotas, os saldos, a simplificação de dívidas e as dívidas diretas, sempre em centavos.
 - `src/lib/db/`: esquema do banco (Drizzle) e a conexão. As migrations ficam em `drizzle/`, e `scripts/migrate.mjs` as aplica (o mesmo script roda no servidor).
 - `src/lib/data/repository.ts`: o único acesso aos dados. `currentUser()` lê a sessão e manda para a abertura quem não tem.
-- `src/lib/auth.ts`: Better Auth. `src/proxy.ts`: manda quem está sem sessão para a abertura (`/start`).
+- `src/lib/auth.ts`: Better Auth. `src/proxy.ts`: manda quem está sem sessão para a abertura (`/start`) e renova o cookie do login a cada abertura.
 - `src/lib/notify.ts`: avisos por Web Push. `public/sw.js`: o service worker.
 - `src/lib/mcp/`: o MCP ("Acesso para agentes"): as ferramentas e a documentação delas para o agente em `server.ts`, e as respostas em `views.ts`. A rota é `src/app/api/mcp/route.ts`.
 - `src/lib/ledger.ts`: as regras de lançar despesa e registrar pagamento, usadas pelas telas e pelo MCP.

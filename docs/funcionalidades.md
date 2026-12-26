@@ -8,6 +8,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 ### Contas
 
 - Login com Google ou com e-mail e senha.
+- Quem entra continua conectado por **90 dias**, e a contagem recomeça a cada vez que abre o app. Decidido pelo usuário em 2026-12-26: com 7 dias, uma pessoa que precisou entrar de novo usou outro e-mail, ganhou uma conta nova e não achou os grupos dela.
 - **Abertura:** quem não tem sessão cai primeiro na abertura, com o Ted, a régua de um rateio de exemplo, uma conversa de exemplo e três caminhos: "Entrar com Google", "Criar conta" e "Entrar com e-mail". Ela avisa que continuar é aceitar os termos de uso e a política de privacidade.
 - O cadastro sempre exige uma **chave Pix**, tanto de quem chega pelo link de amizade de alguém quanto de quem se cadastra sem link.
 - A chave Pix de uma pessoa só aparece para os membros dos grupos que ela tem em comum com eles. A própria pessoa pode trocar a chave quando quiser.

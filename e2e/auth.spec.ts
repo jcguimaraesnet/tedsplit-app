@@ -44,6 +44,41 @@ test("entra com e-mail e senha e vê os grupos", async ({ page }) => {
   await expect(page.getByText("Réveillon em Búzios")).toBeVisible();
 });
 
+test("o login dura 90 dias e recomeça a cada abertura", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  const sessionCookie = async () => {
+    const cookie = (await context.cookies()).find((c) =>
+      c.name.endsWith("better-auth.session_token"),
+    );
+    if (!cookie) throw new Error("Sem o cookie da sessão");
+    return cookie;
+  };
+  const daysLeft = async () =>
+    ((await sessionCookie()).expires - Date.now() / 1000) / 86400;
+  expect(await daysLeft()).toBeGreaterThan(89);
+
+  // As if the person had signed in long ago: opening the app starts it again.
+  await context.addCookies([
+    { ...(await sessionCookie()), expires: Date.now() / 1000 + 86400 },
+  ]);
+  expect(await daysLeft()).toBeLessThan(2);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Seus grupos" }),
+  ).toBeVisible();
+  expect(await daysLeft()).toBeGreaterThan(89);
+
+  // Signing out still ends it.
+  await page.goto("/account");
+  await page.getByRole("button", { name: /Sair/ }).click();
+  await expect(page).toHaveURL(/\/start$/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/start$/);
+});
+
 test("o link de amizade sem sessão leva ao cadastro com o convite", async ({
   page,
 }) => {
