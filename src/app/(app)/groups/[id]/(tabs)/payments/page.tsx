@@ -30,7 +30,7 @@ export default async function Payments({
               Nenhum pagamento registrado ainda.
             </p>
             <p className="mt-1 text-graphite">
-              Quando alguém acertar o que deve, registre o pagamento em{" "}
+              Registre novos pagamentos na aba de{" "}
               <Link
                 href={`/groups/${group.id}/balances`}
                 className="font-bold text-ink underline underline-offset-4"
