@@ -21,15 +21,9 @@ export default async function Expenses({ params }: PageProps<"/groups/[id]">) {
               Este grupo não teve despesas.
             </p>
           ) : (
-            <div className="px-4 py-8">
-              <p className="text-lg font-bold text-ink">
-                Nenhuma despesa ainda.
-              </p>
-              <p className="mt-1 text-graphite">
-                Lance a primeira quando alguém pagar algo do grupo. Ela é
-                dividida pelo rateio combinado.
-              </p>
-            </div>
+            <p className="px-4 py-8 text-lg font-bold text-ink">
+              Nenhuma despesa ainda.
+            </p>
           )
         ) : (
           <ul
