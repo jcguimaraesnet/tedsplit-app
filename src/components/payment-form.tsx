@@ -18,7 +18,8 @@ import { firstName } from "@/lib/format";
 
 export function PaymentForm({
   action,
-  people,
+  payers,
+  payees,
   pixKeys,
   initial,
   returnTo,
@@ -28,7 +29,8 @@ export function PaymentForm({
   notifyPayeeFor,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
-  people: PersonOption[];
+  payers: PersonOption[];
+  payees: PersonOption[];
   pixKeys: Record<string, string>;
   initial: { paidBy?: string; paidTo?: string; amount?: string };
   returnTo: string;
@@ -53,7 +55,7 @@ export function PaymentForm({
     }
   }, [state.ok, successNotice, router, returnTo]);
 
-  const payeeOption = people.find((p) => p.userId === payee);
+  const payeeOption = payees.find((p) => p.userId === payee);
   const payeeKey = payeeOption ? pixKeys[payeeOption.userId] : undefined;
 
   return (
@@ -67,7 +69,7 @@ export function PaymentForm({
         <PersonPicker
           name="paidBy"
           legend="Pago por"
-          options={people}
+          options={payers}
           initialValue={initial.paidBy}
           error={errors.paidBy}
         />
@@ -75,7 +77,7 @@ export function PaymentForm({
         <PersonPicker
           name="paidTo"
           legend="Recebido por"
-          options={people}
+          options={payees}
           initialValue={initial.paidTo}
           error={errors.paidTo}
           onChange={setPayee}

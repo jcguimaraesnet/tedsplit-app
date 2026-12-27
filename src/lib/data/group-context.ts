@@ -37,7 +37,7 @@ export const loadGroup = cache(async (groupId: string) => {
   const participantMembers = group.members.filter(
     (m) => m.role === "participant",
   );
-  // Everyone in the group can pay and receive, with or without shares.
+  // Everyone in the group, in joining order.
   const people: PersonOption[] = group.members.map((m) => ({
     userId: m.userId,
     name: nameOf(m.userId),
@@ -45,11 +45,12 @@ export const loadGroup = cache(async (groupId: string) => {
     emoji: avatarOf(m.userId),
     viewer: m.role === "viewer",
   }));
-  // The expense screens offer only who has shares, in alphabetical order. When
-  // editing, whoever already paid stays, even without shares (`currentPayer`).
-  const expensePayers = (currentPayer?: string) =>
+  // Who the expense and payment screens offer: only people with shares, in
+  // alphabetical order. `current` is who the field already holds (when editing,
+  // or in a transfer suggested by the balances) and stays, even without shares.
+  const peopleWithShares = (current?: string) =>
     people
-      .filter((p) => !p.viewer || p.userId === currentPayer)
+      .filter((p) => !p.viewer || p.userId === current)
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const segments: SplitBarSegment[] = participantMembers.map((m) => ({
     userId: m.userId,
@@ -72,7 +73,7 @@ export const loadGroup = cache(async (groupId: string) => {
     summary,
     transfers,
     people,
-    expensePayers,
+    peopleWithShares,
     segments,
   };
 });

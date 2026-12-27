@@ -34,7 +34,7 @@ test("cria um grupo já com um amigo", async ({ page }) => {
 });
 
 // Fernanda has no shares in this group. Shares only set the split: she sees
-// and does the same as everyone else, but is not offered as who paid an expense.
+// and does the same as everyone else, but is not offered as who paid or received.
 test("quem só acompanha vê o grupo e faz tudo nele", async ({ page }) => {
   await signIn(page, "fernanda@exemplo.com");
   await page.getByRole("link", { name: /Réveillon em Búzios/ }).click();
@@ -55,25 +55,29 @@ test("quem só acompanha vê o grupo e faz tudo nele", async ({ page }) => {
     page.getByRole("heading", { name: "Para acertar" }),
   ).toBeVisible();
 
-  // Records a payment that she received.
+  // Records a payment between two people with shares: neither list has her.
   await page.goto(
     `${new URL(page.url()).pathname.replace("/balances", "")}/payments/new`,
   );
+  await expect(page.getByRole("radio", { name: "Ana" })).toHaveCount(2);
+  await expect(page.getByRole("radio", { name: "Fernanda" })).toHaveCount(0);
   await page
     .getByRole("group", { name: "Pago por" })
     .getByText("Paulo")
     .click();
   await page
     .getByRole("group", { name: "Recebido por" })
-    .getByText("Fernanda")
+    .getByText("Ana")
     .click();
-  await page.getByLabel("Valor").fill("1,00");
+  await page.getByRole("checkbox", { name: /Avisar Ana/ }).uncheck();
+  // An amount of its own, to tell it from the seed's payment from Paulo to Ana.
+  await page.getByLabel("Valor").fill("1,23");
   await page.getByRole("button", { name: "Registrar pagamento" }).click();
   await expect(page.getByText("Pagamento registrado")).toBeVisible();
 
   // And deletes both, which also leaves the seed group as it was.
   await page
-    .getByRole("link", { name: /Paulo.*Fernanda/ })
+    .getByRole("link", { name: /Paulo pagou para Ana.*1,23/ })
     .first()
     .click();
   const confirmDelete = async (label: string) => {
@@ -92,7 +96,7 @@ test("quem só acompanha vê o grupo e faz tudo nele", async ({ page }) => {
 });
 
 // Its own group, so the shares it changes don't affect other tests.
-test("em Pago por aparece só quem tem cota, em ordem alfabética", async ({
+test("despesa e pagamento oferecem só quem tem cota, em ordem alfabética", async ({
   page,
 }) => {
   await signIn(page);
@@ -105,10 +109,15 @@ test("em Pago por aparece só quem tem cota, em ordem alfabética", async ({
   await page.getByRole("button", { name: "Criar grupo" }).click();
   await expect(page.getByText("1 cota.", { exact: true })).toBeVisible();
   const groupPath = new URL(page.url()).pathname;
-  const payers = page
-    .getByRole("group", { name: "Pago por" })
-    .getByRole("radio");
-  const payer = (name: string) => page.getByRole("radio", { name });
+  const options = (legend: string) =>
+    page.getByRole("group", { name: legend }).getByRole("radio");
+  const expectOptions = async (legend: string, names: string[]) => {
+    await expect(options(legend)).toHaveCount(names.length);
+    for (const [i, name] of names.entries())
+      await expect(options(legend).nth(i)).toHaveAccessibleName(name);
+  };
+  const option = (legend: string, name: string) =>
+    page.getByRole("group", { name: legend }).getByRole("radio", { name });
 
   // Paulo and Carlos get shares; Bruno goes on without any.
   await page.getByRole("link", { name: "Editar" }).click();
@@ -120,10 +129,8 @@ test("em Pago por aparece só quem tem cota, em ordem alfabética", async ({
   await expect(page.getByText("3 cotas.", { exact: true })).toBeVisible();
 
   await page.goto(`${groupPath}/expenses/new`);
-  await expect(payers).toHaveCount(3);
-  for (const [i, name] of ["Ana", "Carlos", "Paulo"].entries())
-    await expect(payers.nth(i)).toHaveAccessibleName(name);
-  await expect(payer("Ana")).toBeChecked();
+  await expectOptions("Pago por", ["Ana", "Carlos", "Paulo"]);
+  await expect(option("Pago por", "Ana")).toBeChecked();
   await page.getByLabel("Descrição").fill("Pizza de calabresa");
   await page.getByLabel("Valor").fill("60,00");
   await page.getByRole("button", { name: "Lançar despesa" }).click();
@@ -139,8 +146,7 @@ test("em Pago por aparece só quem tem cota, em ordem alfabética", async ({
   await page.getByRole("button", { name: "Salvar grupo" }).click();
   await expect(page.getByText(/^2 cotas\./)).toBeVisible();
   await page.goto(`${groupPath}/expenses/new`);
-  await expect(payers).toHaveCount(2);
-  await expect(payer("Ana")).toHaveCount(0);
+  await expectOptions("Pago por", ["Carlos", "Paulo"]);
   await page.getByLabel("Descrição").fill("Refrigerante");
   await page.getByLabel("Valor").fill("10,00");
   await page.getByRole("button", { name: "Lançar despesa" }).click();
@@ -149,6 +155,24 @@ test("em Pago por aparece só quem tem cota, em ordem alfabética", async ({
   // The expense she had already paid still shows her when edited.
   await page.goto(groupPath);
   await page.getByRole("link", { name: /Pizza de calabresa/ }).click();
-  await expect(payers).toHaveCount(3);
-  await expect(payer("Ana")).toBeChecked();
+  await expectOptions("Pago por", ["Ana", "Carlos", "Paulo"]);
+  await expect(option("Pago por", "Ana")).toBeChecked();
+
+  // The same for payments, on both sides.
+  await page.goto(`${groupPath}/payments/new`);
+  await expectOptions("Pago por", ["Carlos", "Paulo"]);
+  await expectOptions("Recebido por", ["Carlos", "Paulo"]);
+
+  // Ana still has money to receive: the transfer the balances suggest keeps
+  // her as who receives, so the debt can be settled.
+  await page.goto(`${groupPath}/balances`);
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Carlos deve a você" })
+    .getByRole("link", { name: "Registrar pagamento" })
+    .click();
+  await expectOptions("Pago por", ["Carlos", "Paulo"]);
+  await expect(option("Pago por", "Carlos")).toBeChecked();
+  await expectOptions("Recebido por", ["Ana", "Carlos", "Paulo"]);
+  await expect(option("Recebido por", "Ana")).toBeChecked();
 });

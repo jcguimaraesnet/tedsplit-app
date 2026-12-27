@@ -15,7 +15,8 @@ export default async function EditPayment({
   params,
 }: PageProps<"/groups/[id]/payments/[paymentId]">) {
   const { id, paymentId } = await params;
-  const { group, people, users, nameOf } = await loadGroup(id);
+  const { group, people, peopleWithShares, users, nameOf } =
+    await loadGroup(id);
   if (group.archivedAt) redirect(`/groups/${group.id}/payments`);
   const payment = await repo.findPayment(paymentId);
   if (!payment || payment.groupId !== group.id) notFound();
@@ -29,7 +30,8 @@ export default async function EditPayment({
       <TopBar title="Editar pagamento" backHref={returnTo} />
       <PaymentForm
         action={editPayment.bind(null, group.id, payment.id)}
-        people={people}
+        payers={peopleWithShares(payment.paidBy)}
+        payees={peopleWithShares(payment.paidTo)}
         pixKeys={pixKeys}
         initial={{
           paidBy: payment.paidBy,

@@ -35,8 +35,8 @@ export const amountCents = z
   .max(2_147_483_647, "Valor alto demais.");
 
 /**
- * Any member, with or without shares. The expense screens offer only who has
- * shares as the payer, but an expense may already have a payer without any.
+ * Any member, with or without shares. The screens offer only who has shares,
+ * but an expense, a payment or a debt may already involve someone without any.
  */
 function memberField(
   group: Group,

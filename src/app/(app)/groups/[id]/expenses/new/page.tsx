@@ -11,7 +11,7 @@ export default async function NewExpense({
   params,
 }: PageProps<"/groups/[id]/expenses/new">) {
   const { id } = await params;
-  const { group, me, iParticipate, expensePayers } = await loadGroup(id);
+  const { group, me, iParticipate, peopleWithShares } = await loadGroup(id);
   if (group.archivedAt) redirect(`/groups/${group.id}`);
   const returnTo = `/groups/${group.id}`;
 
@@ -20,7 +20,7 @@ export default async function NewExpense({
       <TopBar title="Lançar despesa" backHref={returnTo} />
       <ExpenseForm
         action={addExpense.bind(null, group.id)}
-        people={expensePayers()}
+        people={peopleWithShares()}
         initial={{
           date: todayInBrasilia(),
           // Whoever has no shares is not on the list, so they pick who paid.
