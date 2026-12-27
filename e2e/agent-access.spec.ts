@@ -85,7 +85,11 @@ test("gera o token, usa o MCP e revoga", async ({ page, request }) => {
     (await (await call("get_group", { group_id: newYear.id })).json()).result
       .content[0].text,
   );
-  expect(after.recentExpenses[0].description).toBe(description);
+  // Other tests add expenses to this group at the same time, so this one is
+  // among the recent ones, not always the first.
+  expect(
+    after.recentExpenses.map((e: { description: string }) => e.description),
+  ).toContain(description);
 
   // Whoever only follows can pay too; someone outside the group can't.
   const byViewer = await result(
