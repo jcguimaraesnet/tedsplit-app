@@ -7,7 +7,7 @@ import { SplitBar } from "@/components/split-bar";
 import { Button } from "@/components/ui/button";
 import { loadGroup } from "@/lib/data/group-context";
 import { formatBRL } from "@/lib/domain/money";
-import { debtorsLine, formatDateTime } from "@/lib/format";
+import { debtorsLine, formatDateTime, plural } from "@/lib/format";
 
 export default async function GroupTabsLayout({
   children,
@@ -19,6 +19,8 @@ export default async function GroupTabsLayout({
     expenses.length + payments.length === 0
       ? null
       : summary.rows.filter((r) => r.balanceCents < 0).length;
+
+  const totalShares = segments.reduce((sum, s) => sum + s.shares, 0);
 
   return (
     <div className="flex flex-1 flex-col bg-desk">
@@ -60,12 +62,13 @@ export default async function GroupTabsLayout({
         <p className="money mt-0.5 text-[2.25rem] leading-[1.1] font-extrabold tracking-[-0.01em] text-ink">
           {formatBRL(summary.totalCents)}
         </p>
-        <SplitBar segments={segments} className="mt-3.5" />
+        <SplitBar segments={segments} className="mt-4" />
         {/* Before the first expense or payment the tab below already says
-            "Nenhuma despesa ainda.", so the card leaves the line out. */}
-        {debtors !== null && (
-          <p className="mt-3 text-sm text-pencil">{debtorsLine(debtors)}</p>
-        )}
+            "Nenhuma despesa ainda.", so the card shows only the shares. */}
+        <p className="mt-3 text-sm text-pencil">
+          {plural(totalShares, "cota", "cotas")}.
+          {debtors !== null && ` ${debtorsLine(debtors)}`}
+        </p>
       </section>
       <GroupTabs groupId={group.id} />
       {children}

@@ -68,7 +68,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 
 ### Saldos e totais
 
-- O saldo é sempre **de um grupo**. Dentro do grupo, ele fica em Saldos, e o cartão de resumo, no alto, diz quantas pessoas estão devendo ("2 pessoas devendo." ou "Tudo acertado."). Na tela inicial, o cartão de cada grupo mostra, numa linha, quantas pessoas estão devendo ("2 pessoas devendo."; sem dívidas, "Tudo acertado."; sem despesas nem pagamentos, "Nenhuma despesa ainda.") e, na linha de baixo, a sua parte: "Você deve R$ 500,00.", "Você tem a receber R$ 500,00.", "Você está quite." ou "Você só acompanha." As duas linhas terminam com ponto final. Decidido pelo usuário em 2026-12-17.
+- O saldo é sempre **de um grupo**. Dentro do grupo, ele fica em Saldos, e o cartão de resumo, no alto, diz o total de cotas e quantas pessoas estão devendo ("11 cotas. 2 pessoas devendo." ou "11 cotas. Tudo acertado."). Na tela inicial, o cartão de cada grupo mostra, numa linha, quantas pessoas estão devendo ("2 pessoas devendo."; sem dívidas, "Tudo acertado."; sem despesas nem pagamentos, "Nenhuma despesa ainda.") e, na linha de baixo, a sua parte: "Você deve R$ 500,00.", "Você tem a receber R$ 500,00.", "Você está quite." ou "Você só acompanha." As duas linhas terminam com ponto final. Decidido pelo usuário em 2026-12-17.
 - A tela inicial **não soma os grupos** num total geral, para não confundir.
 - Em Saldos, o cartão do topo diz "Seu saldo: você tem a receber:" ou "Seu saldo: você deve:", com o valor embaixo. Em "Para acertar", cada transferência é escrita como dívida: "Carlos deve a você", "Você deve a Rita", "Paulo deve a Rita" (também em "Ver o cálculo"). Pedido do usuário em 2026-12-17.
 - O grupo mostra o total gasto e a parte de cada participante no rateio.

@@ -14,6 +14,8 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
   await expect(
     page.getByRole("img", { name: "Rateio: Ana Souza, 1 cota" }),
   ).toBeVisible();
+  // Nothing spent yet: the summary shows only the shares.
+  await expect(page.getByText("1 cota.", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Editar" }).click();
   const carlos = page
@@ -27,6 +29,12 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
     .click();
   await expect(carlos.getByText("Só acompanha")).toBeHidden();
   await expect(page.getByText("2 cotas no total.")).toBeVisible();
+  // Each segment carries its person's shares in a small circle.
+  await expect(
+    page
+      .getByRole("img", { name: /^Rateio: / })
+      .getByText("1", { exact: true }),
+  ).toHaveCount(2);
 
   // And taking his only share makes him a viewer again; back up for saving.
   await page
@@ -53,6 +61,7 @@ test("no rateio, cota zero é só acompanha", async ({ page }) => {
       name: "Rateio: Ana Souza, 1 cota; Carlos Mendes, 1 cota",
     }),
   ).toBeVisible();
+  await expect(page.getByText("2 cotas.", { exact: true })).toBeVisible();
 
   await page.goto("/activity");
   await expect(
