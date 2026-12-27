@@ -18,7 +18,8 @@ import { useFormAction } from "@/components/use-form-action";
 
 /**
  * Add or edit an expense. The split is not chosen here: it follows the group's
- * split. "Pago por" starts with whoever is adding it and takes any member.
+ * split. "Pago por" lists who has shares and starts with whoever is adding it,
+ * when they are on the list.
  */
 export function ExpenseForm({
   action,

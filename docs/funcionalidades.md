@@ -32,7 +32,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - Ninguém é tirado de um grupo depois de entrar. A pessoa adicionada não recebe aviso: o grupo aparece na lista dela, e o feed registra "Ana adicionou Carlos ao grupo".
 - **Avatar do grupo:** escolhido ao criar o grupo, entre Viagem ✈️, Festa 🎉, Carnaval 🎭, Aniversário 🎂, Pizza 🍕 e Hambúrguer 🍔. Aparece na lista de grupos e no topo do grupo. Na tela de criar, ele é o primeiro campo e abre as opções numa janela.
 - **Editar grupo:** o botão "Editar" do grupo abre uma tela com o nome do grupo editável no topo, a régua e as cotas (sob o divisor "Rateio do grupo"), a simplificação de dívidas e as ações do grupo. "Salvar grupo" grava tudo junto, e a troca de nome entra no feed ("Ana renomeou o grupo de “X” para “Y”."). Pedido do usuário em 2026-12-17.
-- **Permissão única:** todo membro vê e faz tudo no grupo, com ou sem cotas: lançar, editar e excluir despesas e pagamentos, ser quem pagou ou quem recebeu, mudar o nome e o rateio, adicionar amigos, arquivar e excluir o grupo. Não há administrador, nem quem criou o grupo tem algo a mais. A transparência vem do feed, que registra quem fez cada coisa. Decidido pelo usuário em 2026-12-26.
+- **Permissão única:** todo membro vê e faz tudo no grupo, com ou sem cotas: lançar, editar e excluir despesas e pagamentos, registrar que pagou ou recebeu um pagamento, mudar o nome e o rateio, adicionar amigos, arquivar e excluir o grupo. Não há administrador, nem quem criou o grupo tem algo a mais. A transparência vem do feed, que registra quem fez cada coisa. Decidido pelo usuário em 2026-12-26.
 - O papel de cada membro diz respeito **só à divisão das despesas**, nunca à permissão:
   - **participa do rateio:** tem cotas e recebe uma parte de cada despesa;
   - **só acompanha:** tem zero cotas e não recebe parte de nenhuma despesa. Se pagar uma despesa, tem o valor inteiro a receber.
@@ -63,8 +63,10 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
   - **descrição**, sem categorias: a descrição basta;
   - **valor**, só em BRL, guardado em centavos (inteiro);
   - **data**, já preenchida com a data em que a despesa é criada;
-  - **pago por**, obrigatório: qualquer membro do grupo, com ou sem cotas.
-- O "pago por" já vem preenchido com quem está lançando e pode ser trocado por outro membro. Na escolha, quem só acompanha aparece com o avatar vazado.
+  - **pago por**, obrigatório: na tela aparece só quem tem cotas, em ordem alfabética. Pedido do usuário em 2026-12-27.
+- O "pago por" já vem preenchido com quem está lançando. Quem só acompanha também lança despesas, mas não está na lista: escolhe quem pagou.
+- Ao editar uma despesa, quem a pagou continua na lista mesmo que hoje não tenha cotas, com o avatar vazado.
+- A regra vale para a tela. O acesso para agentes (`add_expense`) ainda aceita qualquer membro como quem pagou.
 
 ### Saldos e totais
 
@@ -82,7 +84,7 @@ O que não está em "Escopo" está fora. Não existe lista "para depois".
 - Numa transferência em que é ela quem paga, a pessoa tem um botão para **copiar a chave Pix** de quem recebe. Nas transferências entre outros membros, o botão não aparece. Não há QR Code.
 - **Registrar pagamento:** qualquer membro registra no grupo que um valor foi pago, e o pagamento entra no cálculo dos saldos.
   - Um pagamento tem **pago por**, **recebido por** e **valor**. Quem paga e quem recebe são membros do grupo, com ou sem cotas.
-  - O "pago por" segue a mesma regra das despesas: vem preenchido com quem está registrando.
+  - O "pago por" vem preenchido com quem está registrando.
   - Ao lado de cada transferência que o saldo sugere, um botão "registrar pagamento" abre o formulário já preenchido com quem paga, quem recebe e o valor. A pessoa pode ajustar antes de salvar.
   - Qualquer membro pode editar ou excluir um pagamento registrado.
   - Os pagamentos registrados ficam na aba **Pagamentos** do grupo, entre Despesas e Saldos. Como numa despesa, tocar num pagamento abre a tela dele, para editar (pago por, recebido por e valor) ou excluir.

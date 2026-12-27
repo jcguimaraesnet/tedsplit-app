@@ -45,6 +45,12 @@ export const loadGroup = cache(async (groupId: string) => {
     emoji: avatarOf(m.userId),
     viewer: m.role === "viewer",
   }));
+  // The expense screens offer only who has shares, in alphabetical order. When
+  // editing, whoever already paid stays, even without shares (`currentPayer`).
+  const expensePayers = (currentPayer?: string) =>
+    people
+      .filter((p) => !p.viewer || p.userId === currentPayer)
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   const segments: SplitBarSegment[] = participantMembers.map((m) => ({
     userId: m.userId,
     name: nameOf(m.userId),
@@ -66,6 +72,7 @@ export const loadGroup = cache(async (groupId: string) => {
     summary,
     transfers,
     people,
+    expensePayers,
     segments,
   };
 });

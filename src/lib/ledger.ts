@@ -34,7 +34,10 @@ export const amountCents = z
   .min(1, "O valor precisa ser maior que zero.")
   .max(2_147_483_647, "Valor alto demais.");
 
-/** Any member, with or without shares: every member can do everything. */
+/**
+ * Any member, with or without shares. The expense screens offer only who has
+ * shares as the payer, but an expense may already have a payer without any.
+ */
 function memberField(
   group: Group,
   emptyMessage: string,

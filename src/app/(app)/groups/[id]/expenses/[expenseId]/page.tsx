@@ -13,7 +13,7 @@ export default async function EditExpense({
   params,
 }: PageProps<"/groups/[id]/expenses/[expenseId]">) {
   const { id, expenseId } = await params;
-  const { group, people } = await loadGroup(id);
+  const { group, expensePayers } = await loadGroup(id);
   if (group.archivedAt) redirect(`/groups/${group.id}`);
   const expense = await repo.findExpense(expenseId);
   if (!expense || expense.groupId !== group.id) notFound();
@@ -24,7 +24,7 @@ export default async function EditExpense({
       <TopBar title="Editar despesa" backHref={returnTo} />
       <ExpenseForm
         action={editExpense.bind(null, group.id, expense.id)}
-        people={people}
+        people={expensePayers(expense.paidBy)}
         initial={{
           description: expense.description,
           amount: centsToInput(expense.amountCents),
